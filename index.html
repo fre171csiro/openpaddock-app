@@ -686,9 +686,11 @@
     <p>SILO (Queensland Government) asks for an email address as the username for downloads. It is kept on this
        phone only and sent only to SILO.</p>
     <input type="email" id="emailInput" placeholder="you@example.com" autocomplete="email" required>
-    <div class="bar" style="justify-content:flex-end">
-      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+    <!-- Continue comes first so the keyboard's Return / Go submits it (a form's first button is its default);
+         row-reverse still shows Cancel on the left. -->
+    <div class="bar" style="flex-direction:row-reverse;justify-content:flex-start">
       <button class="btn primary" value="ok">Continue</button>
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
     </div>
   </form>
 </dialog>
