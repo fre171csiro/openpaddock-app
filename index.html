@@ -211,7 +211,7 @@
   <section id="hayBox">
     <h2>Hay and harvest: chance of a dry spell</h2>
     <p class="q">How often past years had a run of good drying days (no rain, strong evaporation) starting in each half-month.
-       Higher is better for cutting and curing hay, or harvesting. The dotted line is today.</p>
+       Higher is better for cutting and curing hay, or harvesting. The orange dash-dot line is today.</p>
     <p class="big" id="hayText"></p>
     <div id="cHay"></div>
     <p class="note" id="hayNote"></p>
@@ -345,7 +345,10 @@
   <section id="h-basics">
     <h2>The basics</h2>
     <h3>Tap, don't pinch</h3>
-    <p>Tap any chart to see the exact values for that day. Scroll the page as normal; the charts don't zoom.</p>
+    <p>Tap any chart to see the exact values for that day. Scroll the page as normal: swiping over a chart scrolls the page.</p>
+    <p>Charts with dates along the bottom have a <b>time slider</b> under them, a small copy of the chart. Drag either end of its
+       window to zoom in on a stretch of time, and drag the middle to move along. Double-tap the chart to zoom back out.
+       The last-60-days charts hold the past year: slide back to see earlier months.</p>
     <h3>Rain and evaporation in millimetres</h3>
     <ul>
       <li>1 mm of rain = 1 litre per square metre = <b>10,000 L (10 kL) per hectare</b>.</li>
@@ -605,9 +608,12 @@
           3 hours old; it isn't saved with the square's data.</li>
     </ul>
     <ul>
-      <li><b>Update data</b>: needs mobile signal. Downloads the latest climate from SILO, then soil water from the Bureau.
-          The first time, it asks for an email address, because SILO uses it as a username. It stays on this phone.
-          If soil water can't download, the climate still updates.</li>
+      <li><b>Automatic</b>: once the email address is set, the square you open updates by itself when SILO is due a new
+          day: on opening OpenPaddock, coming back to it, or getting signal back. It checks at most every 3 hours and
+          stays quiet if it can't connect.</li>
+      <li><b>Update data</b>: needs mobile signal. Downloads the latest climate from SILO, then soil water from the Bureau,
+          straight away. The first time, it asks for an email address, because SILO uses it as a username. It stays on this phone.
+          If soil water can't download, the climate still updates. Use it to update now, or to see why an update fails.</li>
       <li><b>Load data file</b>: no signal? Download a SILO text file (Data Drill, standard format) on any computer, send it to the
           phone and load it. A file with just the latest month is fine; it's added to the matching square, or opened as a new
           square. Soil water catches up next time you have signal.</li>
@@ -4320,7 +4326,7 @@ const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 const MARK_A = "@@SILO-" + "DATA-BEGIN@@", MARK_B = "@@SILO-" + "DATA-END@@";
 // Filled in by `openpaddock build`.
 // mode: "file" = single downloadable file (checks GitHub releases); "pwa" = web app (its service worker updates it).
-const APP = { version: "0.3.0", built: "2026-12-08", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
+const APP = { version: "0.3.1", built: "2026-12-09", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
 
 // ---------- assumptions (edit to suit) ----------
 const FROST_T = 2.0, HEAT_T = 32.0, WUE = 20.0, EVAP_LOSS = 110.0, FALLOW_EFF = 0.30;
@@ -4438,7 +4444,7 @@ function parseSilo(text) {
     }
   }
   if (!rows.size) {
-    const msg = lines.find(l => /error|invalid|username/i.test(l));
+    const msg = lines.find(l => /error|invalid|username|sorry/i.test(l));
     throw new Error(msg ? msg.replace(/"/g, "").trim() : "No daily climate rows found — is this a SILO Data Drill text file?");
   }
   return { meta, rows };
@@ -4522,6 +4528,7 @@ function activate(key, meta, rows, soil = new Map()) {
   if (MAP.ready) refreshMap();
   ensureSoil(false);   // background: fetch any missing soil water for this square
   ensureForecast(false);
+  setTimeout(autoRefresh, 0);   // after the caller has finished (and saved) the square it opened
 }
 
 // ---------- data access ----------
@@ -4542,7 +4549,9 @@ const median = a => quantile(a, 0.5);
 function decileOf(v, hist) { const f = hist.filter(h => h < v).length / hist.length; return Math.min(10, Math.max(1, Math.ceil(f * 10))); }
 
 // ---------- chart chrome ----------
-const CFG = { displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: false };
+// Dragging on a chart is off, so a finger on a phone still scrolls the page. Time charts zoom and pan with the
+// slider under them instead; double-tap a chart to zoom back out.
+const CFG = { displayModeBar: false, responsive: true, scrollZoom: false, doubleClick: "reset" };
 const yt = text => ({ text, font: { color: INK2, size: 12 } });
 function layout(extra = {}) {
   const ax = () => ({ gridcolor: GRIDC, linecolor: AXIS, zeroline: false, fixedrange: true, tickfont: { color: INK2 } });
@@ -4552,8 +4561,16 @@ function layout(extra = {}) {
     legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0, font: { size: 12, color: INK2 } },
     paper_bgcolor: "#fff", plot_bgcolor: "#fff", hoverlabel: { font: { size: 14 } },
     xaxis: ax(), yaxis: ax(),
+    uirevision: ACTIVE,   // a zoom survives re-draws (new data, soil, forecast) until another square opens
   };
-  for (const k in extra) { if (k === "xaxis" || k === "yaxis") Object.assign(L[k], extra[k]); else L[k] = extra[k]; }
+  const { slider, ...rest } = extra;
+  for (const k in rest) { if (k === "xaxis" || k === "yaxis") Object.assign(L[k], rest[k]); else L[k] = rest[k]; }
+  if (slider) {   // time slider under the x axis: drag its ends to zoom, its middle to pan
+    delete L.xaxis.dtick; delete L.xaxis.tickformat;   // ticks follow the zoom: months when wide, days when close
+    Object.assign(L.xaxis, { tickformatstops: [{ dtickrange: [null, 86400000 * 27], value: "%d %b" }, { dtickrange: [86400000 * 27, null], value: "%b" }],
+                             fixedrange: false, rangeslider: { visible: true, thickness: 0.12, bgcolor: "#f4f6f8", bordercolor: AXIS, borderwidth: 1 } });
+    L.height += 50;
+  }
   return L;
 }
 const draw = (id, traces, lay) => {   // clear any "not enough data" message left from an earlier draw
@@ -4589,7 +4606,7 @@ function cumChart(id, sm, sd, em, ed, label, curLabel) {
     { x, y: q[2], name: "Median", line: { color: INK2, width: 1.5, dash: "dot" }, hovertemplate: "Median %{y:.0f} mm<extra></extra>", type: "scatter" },
     { x: cur.cs.map((_, i) => iso(cur.s + i)), y: cur.cs, name: curLabel, line: { color: BLUE, width: 2.5 },
       hovertemplate: `${curLabel} %{y:.0f} mm<extra></extra>`, type: "scatter" },
-  ], layout({ yaxis: { title: yt("mm since start") }, xaxis: { tickformat: "%b", dtick: "M1" } }));
+  ], layout({ yaxis: { title: yt("mm since start") }, xaxis: { tickformat: "%d %b" }, slider: true }));
   const i = cur.cs.length - 1, same = hist.map(h => h.cs[Math.min(i, h.cs.length - 1)]), total = cur.cs[i];
   return { total, median: median(same), decile: decileOf(total, same) };
 }
@@ -4619,7 +4636,7 @@ function render() {
   const tile = (l, v, s) => `<div class="tile"><div class="tl">${l}</div><div class="tv">${v}</div><div class="ts">${s}</div></div>`;
   const ss = s => s ? `median ${s.median.toFixed(0)} mm · decile ${s.decile}` : "not enough history";
   document.getElementById("tiles").innerHTML = [
-    tile("Rain, last 7 days", `${r7.toFixed(0)} mm`, `to ${fmtShort(last)}`),
+    tile("Rain, last 7 days", `${r7.toFixed(0)} mm`, `to 9am ${fmtShort(last)} (newest SILO day)`),
     tile("Rain, last 30 days", `${r30.toFixed(0)} mm`, `vs ${e30.toFixed(0)} mm evaporation`),
     tile(`Fallow rain since 1 Nov ${curFal}`, sFal ? `${sFal.total.toFixed(0)} mm` : "–", ss(sFal)),
     tile(`${curGs} growing season`, sGs ? `${sGs.total.toFixed(0)} mm` : "–", "Apr–Oct · " + ss(sGs)),
@@ -4683,7 +4700,7 @@ function render() {
     draw("cFH", [
       { x: xs, y: fa, name: `Frost (≤${FROST_T}°C) still to come`, line: { color: BLUE, width: 2.5 }, hovertemplate: "Frost later: %{y:.0f}% of years<extra></extra>", type: "scatter" },
       { x: xs, y: hb, name: `Heat (≥${HEAT_T}°C) already hit`, line: { color: ORANGE, width: 2.5 }, hovertemplate: "Heat by now: %{y:.0f}% of years<extra></extra>", type: "scatter" },
-    ], layout({ yaxis: { title: yt("% of years"), range: [0, 102] }, xaxis: { tickformat: "%d %b" } }));
+    ], layout({ yaxis: { title: yt("% of years"), range: [0, 102] }, xaxis: { tickformat: "%d %b" }, slider: true }));
   } else { document.getElementById("windowText").textContent = ""; empty("cFH", "Needs at least 3 complete years of data."); }
   document.getElementById("fhNote").textContent =
     `Screen temperatures; Tmin ≤ ${FROST_T}°C is roughly a frost at crop height. Use to pick variety and sowing date.`;
@@ -4711,8 +4728,8 @@ function render() {
     draw("cFF", [{
       type: "bar", x: hits.map((_, w) => iso(S0 + 7 * w)), y: hits.map(h => 100 * h / ffYears.length),
       marker: { color: BLUE, cornerradius: 3 }, hovertemplate: "Week of %{x|%d %b}: frost in %{y:.0f}% of years<extra></extra>",
-    }], layout({ yaxis: { title: yt("% of years with frost"), range: [0, 102] }, xaxis: { tickformat: "%b", dtick: "M1" },
-                 hovermode: "closest", showlegend: false, bargap: 0.15 }));
+    }], layout({ yaxis: { title: yt("% of years with frost"), range: [0, 102] }, xaxis: { tickformat: "%d %b" },
+                 hovermode: "closest", showlegend: false, bargap: 0.15, slider: true }));
   } else { document.getElementById("ffText").textContent = ""; empty("cFF", "Needs at least 3 complete July–June years."); }
 
   // hay and harvest: runs of good drying days.
@@ -4756,8 +4773,11 @@ function render() {
     const y4 = lines[1].y, from = [...y4.slice(12), ...y4.slice(0, 12)].findIndex(v => v >= 50);
     U.hay50 = from < 0 ? null : lab[(from + 12) % 24];
     const tx = iso(dn(R0, CM, ymd(last)[2]));   // today in the chart's year (29 Feb lands on 1 Mar)
-    draw("cHay", lines, layout({ yaxis: { title: yt("% of years"), range: [0, 102] }, xaxis: { tickformat: "%b", dtick: "M2", tickangle: 0 },
-      shapes: [{ type: "line", xref: "x", yref: "paper", x0: tx, x1: tx, y0: 0, y1: 1, line: { color: INK2, width: 1, dash: "dot" } }] }));
+    // "Today": dash-dot in orange with a label, so it can't be mistaken for the dotted line that follows the finger or mouse
+    draw("cHay", lines, layout({ yaxis: { title: yt("% of years"), range: [0, 102] }, xaxis: { tickangle: 0 }, slider: true,
+      shapes: [{ type: "line", xref: "x", yref: "paper", x0: tx, x1: tx, y0: 0, y1: 1, line: { color: ORANGE, width: 2, dash: "dashdot" } }],
+      annotations: [{ xref: "x", yref: "paper", x: tx, y: 0.99, yanchor: "top", xanchor: "left", xshift: 3, text: "Today", showarrow: false,
+                      font: { size: 12, color: ORANGE }, bgcolor: "rgba(255,255,255,0.85)" }] }));
     document.getElementById("hayText").innerHTML =
       `In the next fortnight (from ${U.hayFrom}), past years had a 3-day dry spell <b>${U.hay3}</b> of the time, ` +
       `4 days <b>${U.hay4}</b> and 5 days <b>${U.hay5}</b>.` +
@@ -4767,19 +4787,20 @@ function render() {
     `A good drying day has under ${HAY_RAIN} mm of rain and at least ${HAY_EVAP} mm of evaporation. Last 7 days: ${good7} good drying ` +
     `day${good7 === 1 ? "" : "s"}. Humidity, wind and dew also matter and aren't in SILO, so check the forecast before cutting.`;
 
-  // last 60 days
+  // last 60 days on screen; the slider pans back through the past year
   const rx = [], tmax = [], tmin = [], rain = [], evap = [];
-  for (let n = last - 59; n <= last; n++) { rx.push(iso(n)); tmax.push(val("tmax", n)); tmin.push(val("tmin", n)); rain.push(val("rain", n)); evap.push(val("evap", n)); }
+  const recent = () => ({ range: [iso(last - 60) + " 12:00", iso(last) + " 12:00"] });   // whole bars at both ends
+  for (let n = last - 364; n <= last; n++) { rx.push(iso(n)); tmax.push(val("tmax", n)); tmin.push(val("tmin", n)); rain.push(val("rain", n)); evap.push(val("evap", n)); }
   const hl = (y, c) => ({ type: "line", xref: "paper", x0: 0, x1: 1, y0: y, y1: y, line: { color: c, width: 1, dash: "dot" } });
-  document.getElementById("tempQ").textContent = `Dotted lines mark the frost (${FROST_T}°C) and heat (${HEAT_T}°C) thresholds.`;
+  document.getElementById("tempQ").textContent = `Dotted lines mark the frost (${FROST_T}°C) and heat (${HEAT_T}°C) thresholds. Slide back for the past year.`;
   draw("cTemp", [
     { x: rx, y: tmax, name: "Max °C", line: { color: ORANGE, width: 2 }, hovertemplate: "Max %{y:.1f}°C<extra></extra>", type: "scatter" },
     { x: rx, y: tmin, name: "Min °C", line: { color: BLUE, width: 2 }, hovertemplate: "Min %{y:.1f}°C<extra></extra>", type: "scatter" },
-  ], layout({ yaxis: { title: yt("°C") }, xaxis: { tickformat: "%d %b" }, shapes: [hl(FROST_T, BLUE), hl(HEAT_T, ORANGE)] }));
+  ], layout({ yaxis: { title: yt("°C") }, xaxis: recent(), slider: true, shapes: [hl(FROST_T, BLUE), hl(HEAT_T, ORANGE)] }));
   draw("cRain", [
     { type: "bar", x: rx, y: rain, name: "Rain", marker: { color: BLUE, cornerradius: 3 }, hovertemplate: "Rain %{y:.1f} mm<extra></extra>" },
     { type: "scatter", mode: "lines", x: rx, y: evap, name: "Evaporation", line: { color: INK2, width: 1.5 }, hovertemplate: "Evap %{y:.1f} mm<extra></extra>" },
-  ], layout({ yaxis: { title: yt("mm / day") }, xaxis: { tickformat: "%d %b" }, bargap: 0.25 }));
+  ], layout({ yaxis: { title: yt("mm / day") }, xaxis: recent(), slider: true, bargap: 0.25 }));
 
   // monthly
   const MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -4821,7 +4842,7 @@ function render() {
     `Record ${histYears.length} years, so deciles are approximate.` +
     (D.missing ? ` <b>${D.missing} days are missing</b> (from ${fmtShort(D.gapFrom)}) and count as zero rain.` : "");
   const hr = document.getElementById("historyRow");
-  hr.hidden = D.first <= dn(HISTORY_START_YEAR, 1, 1);
+  hr.hidden = !needsHistory();
   document.getElementById("historyNote").textContent = `This square's record starts ${ymd(D.first)[0]}; download back to ${HISTORY_START_YEAR}.`;
   renderCompare();
 }
@@ -5074,7 +5095,7 @@ function renderSoil() {
     if (last === null) { el.innerHTML = `<div class="tl">${label}</div><div class="tv">–</div><div class="ts">${esc(why)}</div>`; return; }
     const s = stat(i);
     el.innerHTML = `<div class="tl">${label}</div><div class="tv">${Math.round(s.v)}% full</div>` +
-      `<div class="ts">${s.r === null ? "" : soilWords(s.r).replace(" for the time of year", "") + " · "}${dShort(last)}</div>`;
+      `<div class="ts">${s.r === null ? "" : soilWords(s.r).replace(" for the time of year", "") + " · "}on ${dShort(last)}</div>`;
   });
   const text = document.getElementById("soilText"), note = document.getElementById("soilNote");
   const root = last === null ? null : stat(0);
@@ -5099,7 +5120,7 @@ function renderSoil() {
     { x: days, y: q[1], fill: "tonexty", fillcolor: "rgba(37,125,224,0.20)", line: none, name: "Middle 40%", hoverinfo: "skip", type: "scatter" },
     { x: days, y: q[2], name: "Median", line: { color: INK2, width: 1.5, dash: "dot" }, hovertemplate: "Median %{y:.0f}%<extra></extra>", type: "scatter" },
     { x: days, y: cur, name: "This year", line: { color: BLUE, width: 2.5 }, hovertemplate: "%{y:.0f}% full<extra></extra>", type: "scatter" },
-  ], layout({ yaxis: { title: yt("% full"), range: [0, yMax] }, xaxis: { tickformat: "%b", dtick: "M2", tickangle: 0 } }));
+  ], layout({ yaxis: { title: yt("% full"), range: [0, yMax] }, xaxis: { tickangle: 0 }, slider: true }));
   const first = Math.min(...SOIL.keys());
   note.textContent = `Bureau of Meteorology AWRA-L model for this 5 km square, ${ymd(first)[0]} to ${fmt(last, { day: "numeric", month: "short", year: "numeric" })}` +
     (busy ? " (more years downloading…)." : ".") + " A model with average soil for the square, not a measurement in your paddock.";
@@ -5421,8 +5442,8 @@ async function openSquare(lat, lon) {
     try {
       const p = await fetchSilo(lat, lon, dn(HISTORY_START_YEAR, 1, 1), today());
       const key = keyOf(p.meta.lat || lat, p.meta.lon || lon);
-      upsertSquare(key, {});
-      activate(key, Object.assign({ lat: (+lat).toFixed(2), lon: (+lon).toFixed(2) }, p.meta), p.rows);
+      upsertSquare(key, {}); markTried(key);
+      activate(key, Object.assign({ lat: (+lat).toFixed(2), lon: (+lon).toFixed(2), histFrom: HISTORY_START_YEAR }, p.meta), p.rows);
       const saved = await saveActive(); renderSquares();
       setStatus(`Opened ${sqName(key)}: ${ymd(D.first)[0]}–${fmtShort(D.last)}.` + (saved ? " Saved on this phone." : " Couldn't save on this phone (storage full?)."), saved ? "ok" : "warn");
     } catch (e) { setStatus(e.message === "cancelled" ? "Cancelled." : "Couldn't open that square: " + e.message, "warn"); busy(false); return; }
@@ -5432,23 +5453,43 @@ async function openSquare(lat, lon) {
   showTab("tabDash");
 }
 
-async function refreshFromSilo() {
-  if (!D) return downloadFirst();
-  busy(true); setStatus("Downloading the latest climate from SILO…");
+// Automatic update: SILO adds each day's climate once (rain to 9am, so the newest day is yesterday).
+// When this square is behind that, check quietly on open, on return to the page and when signal comes back,
+// at most every AUTO_EVERY per square. It never asks for the email and never shows a failure: Update data does.
+const AUTO_EVERY = 3 * 3600e3;
+function autoRefresh() {
+  if (!D || !ACTIVE || document.visibilityState !== "visible" || !navigator.onLine) return;
+  if (!pref.get("email", "") || document.getElementById("btnRefresh").disabled) return;
+  if (D.last >= localToday() - 1) return;
+  if (Date.now() - (pref.get("climateTried", {})[ACTIVE] || 0) < AUTO_EVERY) return;
+  markTried(ACTIVE);
+  refreshFromSilo(true);
+}
+function markTried(key) { const t = pref.get("climateTried", {}); t[key] = Date.now(); pref.set("climateTried", t); }
+document.addEventListener("visibilitychange", autoRefresh);
+window.addEventListener("online", autoRefresh);
+
+async function refreshFromSilo(auto = false) {
+  if (!D) return auto ? undefined : downloadFirst();
+  busy(true); if (!auto) setStatus("Downloading the latest climate from SILO…");
   try {
     const p = await fetchSilo(META.lat, META.lon, Math.max(D.first, D.last - REFRESH_OVERLAP), today());
     const prev = D.last;
+    markTried(ACTIVE);
     for (const [k, v] of p.rows) ROWS.set(k, v);
     if (p.meta.elev && !META.elev) META.elev = p.meta.elev;
     render(); const saved = await saveActive(); renderSquares();
     ensureSoil(true);   // soil water too, in the background: re-checks recent days, as SILO's rain is revised
     ensureForecast(true);
     const gain = D.last - prev;
-    setStatus((gain > 0 ? `Climate: added ${gain} new day${gain === 1 ? "" : "s"} — now to ${fmtShort(D.last)}.` : `Climate already up to date (to ${fmtShort(D.last)}). Recent days re-checked.`) +
+    if (auto) { if (gain > 0 || !saved) setStatus(`Climate updated automatically: now to ${fmtShort(D.last)}.` +
+        (saved ? "" : " Couldn't save on this phone — use “Save updated copy”."), saved ? "ok" : "warn"); }
+    else setStatus((gain > 0 ? `Climate: added ${gain} new day${gain === 1 ? "" : "s"} — now to ${fmtShort(D.last)}.` : `Climate already up to date (to ${fmtShort(D.last)}). Recent days re-checked.`) +
       (saved ? " Saved on this phone." : " Couldn't save on this phone — use “Save updated copy”.") + " Soil water is updating on its tiles.", "ok");
   } catch (e) {
     if (e.message !== "cancelled") { ensureSoil(true); ensureForecast(true); }   // different servers: try them anyway
-    setStatus(e.message === "cancelled" ? "Update cancelled." : "Climate update failed: " + e.message + " — you can also load a SILO file with Load data file.", "warn");
+    if (auto) console.warn("auto climate update", e);   // quiet: the Update data button reports failures
+    else setStatus(e.message === "cancelled" ? "Update cancelled." : "Climate update failed: " + e.message + " — you can also load a SILO file with Load data file.", "warn");
   }
   busy(false);
 }
@@ -5473,6 +5514,7 @@ async function updateSquares(keys, label) {
         const rows = st.rows, meta = Object.assign({ lat, lon }, c ? c.meta : {});
         const d0 = rows.size ? buildDense(rows) : null;
         const p = await fetchSilo(lat, lon, d0 ? Math.max(d0.first, d0.last - REFRESH_OVERLAP) : dn(HISTORY_START_YEAR, 1, 1), today());
+        if (!d0) meta.histFrom = HISTORY_START_YEAR;
         for (const [d, v] of p.rows) rows.set(d, v);
         if (p.meta.elev && !meta.elev) meta.elev = p.meta.elev;
         try { await fetchSoil(lat, lon, st.soil, "recent"); } catch (e) { console.warn("soil", k, e); }   // soil never blocks the update
@@ -5495,14 +5537,23 @@ async function updateSquares(keys, label) {
     failed.length || done < keys.length ? "warn" : "ok");
 }
 
+// A square needs older data only if its record starts after 1 Jan of HISTORY_START_YEAR and SILO
+// hasn't already been asked for those years (histFrom is set once it has, even if SILO had no rows).
+const needsHistory = () => !!D && D.first > dn(HISTORY_START_YEAR, 1, 1) && !(+META.histFrom <= HISTORY_START_YEAR);
 async function getLongerHistory() {
   if (!D) return downloadFirst();
+  const doneMsg = () => `This square already has all the history OpenPaddock uses (from ${ymd(D.first)[0]}).`;
+  if (!needsHistory()) { render(); setStatus(doneMsg(), "ok"); return; }
   busy(true); setStatus(`Downloading ${HISTORY_START_YEAR}–${ymd(D.first - 1)[0]} for this square…`);
   try {
-    const p = await fetchSilo(META.lat, META.lon, dn(HISTORY_START_YEAR, 1, 1), D.first - 1);
+    let p;
+    try { p = await fetchSilo(META.lat, META.lon, dn(HISTORY_START_YEAR, 1, 1), D.first - 1); }
+    catch (e) { if (!/no daily climate rows/i.test(e.message)) throw e; p = { rows: new Map() }; }   // SILO has nothing earlier
+    const before = D.first;
     for (const [k, v] of p.rows) if (!ROWS.has(k)) ROWS.set(k, v);
+    META.histFrom = HISTORY_START_YEAR;
     render(); await saveActive(); renderSquares();
-    setStatus(`History now starts ${ymd(D.first)[0]}.`, "ok");
+    setStatus(D.first < before ? `History now starts ${ymd(D.first)[0]}.` : doneMsg(), "ok");
   } catch (e) { setStatus(e.message === "cancelled" ? "Cancelled." : "Couldn't download history: " + e.message, "warn"); }
   busy(false);
 }
@@ -5557,7 +5608,7 @@ document.querySelectorAll("#segRain button").forEach(b => b.addEventListener("cl
   document.querySelectorAll("#segRain ~ .pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.p));
   const g = document.getElementById(b.dataset.p); if (g.classList.contains("js-plotly-plot")) Plotly.Plots.resize(g);
 }));
-document.getElementById("btnRefresh").addEventListener("click", refreshFromSilo);
+document.getElementById("btnRefresh").addEventListener("click", () => refreshFromSilo());
 document.getElementById("btnHistory").addEventListener("click", getLongerHistory);
 document.getElementById("btnFile").addEventListener("click", () => document.getElementById("fileInput").click());
 document.getElementById("fileInput").addEventListener("change", e => {
@@ -5602,7 +5653,8 @@ async function downloadFirst() {
   try {
     const p = await fetchSilo(META.lat, META.lon, dn(HISTORY_START_YEAR, 1, 1), today());
     for (const [k, v] of p.rows) ROWS.set(k, v);
-    activate(ACTIVE, Object.assign({}, META, p.meta, { lat: META.lat, lon: META.lon }), ROWS, SOIL);
+    markTried(ACTIVE);
+    activate(ACTIVE,Object.assign({}, META, p.meta, { lat: META.lat, lon: META.lon, histFrom: HISTORY_START_YEAR }), ROWS, SOIL);
     const saved = await saveActive(); renderSquares();
     setStatus(`Downloaded ${ymd(D.first)[0]}–${fmtShort(D.last)}.` + (saved ? " Saved on this device." : " Couldn't save on this device (storage full?)."), saved ? "ok" : "warn");
   } catch (e) {
