@@ -59,6 +59,10 @@
   dialog::backdrop { background:rgba(0,0,0,.35); }
   dialog input { width:100%; font:inherit; font-size:16px; padding:10px; border:1px solid #ccc; border-radius:8px; margin:8px 0 12px; }
   dialog p { font-size:13px; color:var(--ink2); margin:6px 0; }
+  #welcomeDlg { max-width:420px; max-height:calc(100% - 24px); overflow:auto; }
+  #welcomeDlg .dlgTitle { font-size:20px; }
+  #welcomeDlg ul, #h-about ul { font-size:14px; padding-left:18px; margin:4px 0 8px; } #welcomeDlg li { margin:3px 0; }
+  #welcomeDlg .lead, #h-about .lead { font-size:15px; color:var(--ink); }
   .empty { padding:30px 10px; text-align:center; color:var(--ink2); font-size:14px; }
   .tabs { position:sticky; top:0; z-index:5; background:#f9f9f9; padding:6px 10px; max-width:760px; margin:0 auto;
           border-bottom:1px solid var(--line); }
@@ -184,7 +188,7 @@
 
   <section id="fcBox">
     <h2>Next 7 days: drying weather <a class="help" href="#h-c-fc" aria-label="Guide: next 7 days">?</a></h2>
-    <p class="q">A forecast for this square, with each day rated for cutting and curing hay, or for harvest.
+    <p class="q">A forecast for this location, with each day rated for cutting and curing hay, or for harvest.
        Check the BoM forecast and warnings as well.</p>
     <p class="big" id="fcText"></p>
     <div class="fcWrap"><table class="fc"><thead><tr><th>Day</th><th>Drying</th><th>Rain</th><th>Max / min</th><th>Humidity</th><th>Wind</th></tr></thead>
@@ -207,7 +211,7 @@
 
 <!-- ======================= SEASON: how it's going ======================= -->
 <main id="tabSeason" class="dash" hidden>
-  <div class="empty" data-nodata hidden>No climate data yet. Tap <b>↻ Update data</b> at the top, or open a square on the <b>Farm</b> tab.</div>
+  <div class="empty" data-nodata hidden>No climate data yet. Tap <b>↻ Update data</b> at the top, or open a location on the <b>Farm</b> tab.</div>
   <section id="rainBox">
     <h2>Rain: is this season wet or dry? <a class="help" href="#h-c-rain" aria-label="Guide: rain">?</a></h2>
     <div class="seg sub" id="segRain">
@@ -244,7 +248,7 @@
 
 <!-- ======================= PLAN: timing and yield ======================= -->
 <main id="tabPlan" class="dash" hidden>
-  <div class="empty" data-nodata hidden>No climate data yet. Tap <b>↻ Update data</b> at the top, or open a square on the <b>Farm</b> tab.</div>
+  <div class="empty" data-nodata hidden>No climate data yet. Tap <b>↻ Update data</b> at the top, or open a location on the <b>Farm</b> tab.</div>
   <section id="hayBox">
     <h2>Hay and harvest: chance of a dry spell <a class="help" href="#h-c-hay" aria-label="Guide: hay and harvest">?</a></h2>
     <p class="q">How often past years had a run of good drying days (no rain, strong evaporation) starting in each half-month.
@@ -298,9 +302,10 @@
 <!-- ======================= FARM: map, squares, crops ======================= -->
 <main id="tabFarm" hidden>
   <section>
-    <h2>Choose a grid square <a class="help" href="#h-farm" aria-label="Guide: Farm tab">?</a></h2>
-    <p class="q">SILO data comes in squares about 5 km across. Tap your paddock on the map, use your GPS, or type coordinates.
-       Squares you open are saved on this phone, so you can switch between them without signal.</p>
+    <h2>Choose a location <a class="help" href="#h-farm" aria-label="Guide: Farm tab">?</a></h2>
+    <p class="q">SILO data comes on a grid of 5 km cells, so a location covers your paddock and the country around it. Tap your
+       paddock on the map, use your GPS, or type coordinates. Do this with signal: locations you open are saved on this
+       phone, so you can switch between them without signal.</p>
     <div class="seg" id="segMap" style="margin-bottom:0">
       <button data-s="sat" class="on">Satellite</button>
       <button data-s="street">Street map</button>
@@ -315,14 +320,14 @@
     <div class="sel" id="selBox" hidden>
       <b id="selTitle"></b>
       <div class="note" id="selNote" style="margin:2px 0 8px"></div>
-      <button class="btn primary" id="btnOpenSel">Open this square</button>
+      <button class="btn primary" id="btnOpenSel">Open this location</button>
     </div>
-    <p class="note" id="mapNote">The map needs internet. Without signal, use My location or type coordinates, then open a saved square below.</p>
+    <p class="note" id="mapNote">The map needs internet. Without signal, use My location or type coordinates, then open a saved location below.</p>
   </section>
 
   <section>
-    <h2>Saved squares and farms</h2>
-    <p class="q">The blue dot marks the square on screen. Put squares in a farm to compare them side by side below.</p>
+    <h2>Saved locations and farms</h2>
+    <p class="q">The blue dot marks the location on screen. Put locations in a farm to compare them side by side below.</p>
     <div id="sqList"></div>
     <div class="row" id="historyRow" hidden>
       <button class="btn small" id="btnHistory">Get longer history</button>
@@ -331,7 +336,7 @@
   </section>
 
   <section id="farmBox">
-    <h2>Crops in <span id="farmSqName">this square</span></h2>
+    <h2>Crops in <span id="farmSqName">this location</span></h2>
     <details class="dd" id="cropDD">
       <summary id="cropSummary">Crops</summary>
       <div id="cropBoxes"></div>
@@ -342,26 +347,26 @@
       <input type="checkbox" id="bdToggle">
     </label>
     <div class="row" id="applyAllRow" hidden>
-      <button class="btn small" id="btnApplyFarm" hidden>Use these for all squares on this farm</button>
-      <button class="btn small" id="btnApplyAll">Use these for all my squares</button>
+      <button class="btn small" id="btnApplyFarm" hidden>Use these for all locations on this farm</button>
+      <button class="btn small" id="btnApplyAll">Use these for all my locations</button>
     </div>
-    <p class="note">Each saved square keeps its own crops and this setting, so different paddocks or blocks can differ. A new square
-       starts with the crops of the square you were looking at. They tailor “Your crops right now” and the Guide.</p>
+    <p class="note">Each saved location keeps its own crops and this setting, so different paddocks or blocks can differ. A new location
+       starts with the crops of the location you were looking at. They tailor “Your crops right now” and the Guide.</p>
   </section>
 
   <section id="cmpBox" hidden>
-    <h2>Compare squares on <span id="cmpFarm"></span> <a class="help" href="#h-farm-cmp" aria-label="Guide: compare squares">?</a></h2>
-    <p class="q">Each square keeps its own numbers. Squares next to each other can differ a lot, mostly with height, so they are
-       compared side by side, not averaged. Tap a name to open that square.</p>
+    <h2>Compare locations on <span id="cmpFarm"></span> <a class="help" href="#h-farm-cmp" aria-label="Guide: compare locations">?</a></h2>
+    <p class="q">Each location keeps its own numbers. Locations next to each other can differ a lot, mostly with height, so they are
+       compared side by side, not averaged. Tap a name to open that location.</p>
     <div class="cmpWrap"><table><thead id="cmpHead"></thead><tbody id="cmpRows"></tbody></table></div>
     <p class="big" id="cmpSay"></p>
     <p class="note" id="cmpNote"></p>
-    <div class="row"><button class="btn small" id="btnUpdFarm">↻ Update all squares on this farm</button></div>
+    <div class="row"><button class="btn small" id="btnUpdFarm">↻ Update all locations on this farm</button></div>
   </section>
 
   <section>
     <h2>Share or back up <a class="help" href="#h-update" aria-label="Guide: keeping it up to date">?</a></h2>
-    <p class="q">Save a copy of this page with the square's data inside, to keep as a backup or send to your adviser. With no signal,
+    <p class="q">Save a copy of this page with the location's data inside, to keep as a backup or send to your adviser. With no signal,
        load a SILO file downloaded on another computer.</p>
     <div class="row">
       <button class="btn" id="btnSave">Save a copy</button>
@@ -375,7 +380,7 @@
 <main id="tabHelp" class="doc" hidden>
   <section>
     <h2>Guide</h2>
-    <p>OpenPaddock shows the past climate of <b><span data-u="place"></span></b>, a grid square about 5 km across that you chose on the
+    <p>OpenPaddock shows the past climate of <b><span data-u="place"></span></b>, a 5 km cell of SILO's grid that you chose on the
        <b>Farm</b> tab: what has happened this season, and how it compares with the last <span data-u="nYears"></span> years.
        It helps answer “is this season normal?”, “when is it safe to plant?” and “how much water will the crop need?”.
        Apart from the 7-day drying forecast, it is <b>history, not a forecast</b>: check the BoM forecast and warnings for the
@@ -384,13 +389,13 @@
       <li><b>Now</b>: this week. Summary tiles, notes for your crops, the 7-day drying forecast and the last 60 days.</li>
       <li><b>Season</b>: how this season is going. Rain against past years, and soil water.</li>
       <li><b>Plan</b>: timing and yield. Dry spells for hay and harvest, frost and heat, and the wheat yield the rain could support.</li>
-      <li><b>Farm</b>: pick squares on the map, choose crops, compare squares, and save or load a copy.</li>
+      <li><b>Farm</b>: pick locations on the map, choose crops, compare locations, and save or load a copy.</li>
     </ul>
     <p>Tap <b>?</b> beside a heading to jump to its notes here. Numbers in <span class="live">blue</span> come from the data loaded
-       now (to <span data-u="last"></span>), so they change when you update or switch square.</p>
+       now (to <span data-u="last"></span>), so they change when you update or switch location.</p>
     <p class="eg" id="guideFilter"></p>
     <div class="toc">
-      <a href="#h-basics">Basics</a><a href="#h-now">Now</a><a href="#h-season">Season</a><a href="#h-plan">Plan</a>
+      <a href="#h-about">About OpenPaddock</a><a href="#h-basics">Basics</a><a href="#h-now">Now</a><a href="#h-season">Season</a><a href="#h-plan">Plan</a>
       <a href="#h-soil">Soil water</a><a href="#h-farm">Farm</a>
       <a href="#h-garlic" data-crop="garlic">Garlic</a><a href="#h-potato" data-crop="potato">Potato</a>
       <a href="#h-pumpkin" data-crop="pumpkin">Pumpkin</a><a href="#h-cereal" data-crop="wheat barley canola">Wheat, barley, canola</a>
@@ -399,6 +404,12 @@
       <a href="#h-limits">Limits</a>
     </div>
     <p class="note">Tap a heading below to open or close it. <button class="btn small" id="btnGuideAll">Open all</button></p>
+  </section>
+
+  <section id="h-about">
+    <h2>About OpenPaddock</h2>
+    <div data-about></div>
+    <p><button class="btn small" id="btnWelcome">Show the welcome again</button></p>
   </section>
 
   <section id="h-basics">
@@ -433,8 +444,8 @@
     <div class="eg"><b>Right now</b>Last 30 days: <span class="live" data-u="r30"></span> rain vs <span class="live" data-u="e30"></span>
        evaporation, so a full crop would have needed about <span class="live" data-u="need30"></span> on top of the rain.</div>
     <h3 id="h-c-crops">Your crops right now</h3>
-    <p>Short notes for the crops you ticked for this square on the Farm tab, matched to the time of year and the latest data.
-       Switch squares and the notes switch with them. Each crop has its own section further down this Guide.</p>
+    <p>Short notes for the crops you ticked for this location on the Farm tab, matched to the time of year and the latest data.
+       Switch locations and the notes switch with them. Each crop has its own section further down this Guide.</p>
     <h3 id="h-c-fc">Next 7 days: drying weather</h3>
     <p>The one forecast on the page, from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, a free
        service that blends the major weather models (CC BY 4.0). It needs signal, downloads by itself, and the last download is kept
@@ -447,7 +458,7 @@
     </ul>
     <p>The line above the table gives the longest run of good days. Hay usually needs 3 or more in a row; silage or baleage 1–2.
        Orange marks hot days and strong winds, which dry hay fast but can shatter lucerne leaves or blow windrows. It's a model
-       forecast for a 5 km square: the Bureau's forecast and warnings, and your own sky, still come first.</p>
+       forecast for a 5 km grid cell: the Bureau's forecast and warnings, and your own sky, still come first.</p>
     <h3 id="h-c-recent">Last 60 days: temperature, rain and evaporation</h3>
     <p>Two charts: switch between them with the buttons. <b>Temperature</b> shows recent frosts and hot days against the dotted threshold lines.
        <b>Rain and evaporation</b> shows whether rain has kept up with evaporation. Runs of several wet, mild days matter for
@@ -501,7 +512,7 @@
     <p>The two soil water tiles (Now tab) and the <b>Soil water</b> chart (Season tab) come from the Bureau of Meteorology's water balance model,
        AWRA-L, the one behind the <a href="https://awo.bom.gov.au/" target="_blank" rel="noopener">Australian Water Outlook</a>.
        Each day it adds rain to the soil and takes off what plants use and what evaporates, drains and runs off, for the same
-       5 km square as the climate data.</p>
+       5 km grid cell as the climate data.</p>
     <ul>
       <li><b>Root zone, 0–100 cm</b>: the water a crop can draw on. Use it for how much the soil has stored for the season,
           and for how hard the next weeks will lean on rain or irrigation.</li>
@@ -509,11 +520,11 @@
           germination, and for whether paddocks are likely too wet to work.</li>
       <li><b>% full</b> is how much of the water the soil can hold for plants is there now: 0% is as dry as plants can take it,
           100% is full after drainage.</li>
-      <li><b>Drier / wetter than usual</b> compares today with the same date in past years for this square. The chart's
+      <li><b>Drier / wetter than usual</b> compares today with the same date in past years for this location. The chart's
           shading shows that range through the year.</li>
     </ul>
     <p class="eg"><b>Example</b>The root zone here is <span class="live" data-u="soilNow"></span>.</p>
-    <p><b>It is a model, not a measurement.</b> It assumes average soil for the whole square. A heavy clay holds more than
+    <p><b>It is a model, not a measurement.</b> It assumes average soil for the whole 5 km cell. A heavy clay holds more than
        this, a sand less, and irrigation isn't included. Check with a probe or a spade, and use the model for how this year
        compares with others. Its dates match SILO's: rain dated the 6th wets the soil on the 6th.</p>
     <p class="note">Data: Australian Water Outlook (AWRA-L), Bureau of Meteorology, licensed under
@@ -524,22 +535,22 @@
   <section id="h-farm">
     <h2>Farm tab</h2>
     <ul>
-      <li><b>Pick a square</b>: tap the map (satellite view helps you find your paddocks), press <b>My location</b> while standing in the
-          paddock, or type latitude and longitude. The orange box is the square you chose; press <b>Open this square</b>.</li>
-      <li>A new square downloads its full history from SILO (needs signal, takes a few seconds). After that it's <b>saved on this phone</b>
+      <li><b>Pick a location</b>: tap the map (satellite view helps you find your paddocks), press <b>My location</b> while standing in the
+          paddock, or type latitude and longitude. The orange box is the location you chose; press <b>Open this location</b>.</li>
+      <li>A new location downloads its full history from SILO (needs signal, takes a few seconds). After that it's <b>saved on this phone</b>
           and opens instantly, even with no signal.</li>
-      <li><b>Saved squares</b>: tap one to show it on every tab. Rename squares (“House paddock”, “River flat”), or delete ones you
-          no longer need. Update data always updates the square you're looking at.</li>
-      <li><b>Crops</b> and <b>Biodynamic / no synthetic chemicals</b> belong to each square, so a garlic paddock and a wheat block, or an
-          organic block beside a conventional one, each get the right advice. A new square starts with the settings of the square you came
-          from. <b>Use these for all my squares</b> copies the current square's settings to every saved square.</li>
-      <li><b>Farms</b>: a farm is a group of squares, for example the paddocks of one property. Choose a farm for each square
-          from the list under its name, or pick <b>New farm…</b>. A new square right next to a farm square joins that farm.
-          Use <b>Rename farm</b> to change the name. A farm ends when its last square leaves it.</li>
-      <li id="h-farm-cmp">When the square you're looking at is in a farm with other squares, this tab shows <b>Compare squares</b>: rain,
-          this season so far, a typical year's rain, frost and heat days and the usual last spring frost for each square,
-          over the same years. The squares are <b>not averaged</b>: squares a few kilometres apart can differ by a fifth in rain and by
-          about 20 frost days a year when one is a few hundred metres higher, and the average would fit neither. <b>Update all squares on this
+      <li><b>Saved locations</b>: tap one to show it on every tab. Rename locations (“House paddock”, “River flat”), or delete ones you
+          no longer need. Update data always updates the location you're looking at.</li>
+      <li><b>Crops</b> and <b>Biodynamic / no synthetic chemicals</b> belong to each location, so a garlic paddock and a wheat block, or an
+          organic block beside a conventional one, each get the right advice. A new location starts with the settings of the location you came
+          from. <b>Use these for all my locations</b> copies the current location's settings to every saved location.</li>
+      <li><b>Farms</b>: a farm is a group of locations, for example the paddocks of one property. Choose a farm for each location
+          from the list under its name, or pick <b>New farm…</b>. A new location right next to a farm location joins that farm.
+          Use <b>Rename farm</b> to change the name. A farm ends when its last location leaves it.</li>
+      <li id="h-farm-cmp">When the location you're looking at is in a farm with other locations, this tab shows <b>Compare locations</b>: rain,
+          this season so far, a typical year's rain, frost and heat days and the usual last spring frost for each location,
+          over the same years. The locations are <b>not averaged</b>: locations a few kilometres apart can differ by a fifth in rain and by
+          about 20 frost days a year when one is a few hundred metres higher, and the average would fit neither. <b>Update all locations on this
           farm</b> brings them all to the same day.</li>
       <li><b>Share or back up</b>: <b>Save a copy</b> and <b>Load a SILO file</b>; see <a href="#h-update">Keeping it up to date</a>.</li>
     </ul>
@@ -687,28 +698,28 @@
 
   <section id="h-update">
     <h2>Keeping it up to date</h2>
-    <p>OpenPaddock uses three public data sets for the square you're looking at:</p>
+    <p>OpenPaddock uses three public data sets for the location you're looking at:</p>
     <ul>
       <li><b>Climate</b> (rain, temperature, evaporation) from <b>SILO</b>, Queensland Government. SILO usually has yesterday's
           data by mid-morning.</li>
       <li><b>Soil water</b> from the Bureau of Meteorology's <b>AWRA-L</b> model (Australian Water Outlook). It usually has one
           day more than SILO.</li>
       <li><b>Forecast</b> for the next 7 days from <b>Open-Meteo</b>. It downloads by itself whenever you have signal and is at most
-          3 hours old; it isn't saved with the square's data.</li>
+          3 hours old; it isn't saved with the location's data.</li>
     </ul>
     <ul>
-      <li><b>Automatic</b>: once the email address is set, the square you open updates by itself when SILO is due a new
+      <li><b>Automatic</b>: once the email address is set, the location you open updates by itself when SILO is due a new
           day: on opening OpenPaddock, coming back to it, or getting signal back. It checks at most every 3 hours and
           stays quiet if it can't connect.</li>
       <li><b>↻ Update data</b> (top of the page): needs signal. Downloads the latest climate from SILO, then soil water from the
           Bureau, straight away. The first time, it asks for an email address, because SILO uses it as a username. It stays on this phone.
           If soil water can't download, the climate still updates. Use it to update now, or to see why an update fails.</li>
       <li><b>Load a SILO file</b> (Farm tab): no signal? Download a SILO text file (Data Drill, standard format) on any computer, send it
-          to the phone and load it. A file with just the latest month is fine; it's added to the matching square, or opened as a new
-          square. Soil water catches up next time you have signal.</li>
-      <li><b>Save a copy</b> (Farm tab): saves a new copy of this page with the current square's climate and soil water inside.
+          to the phone and load it. A file with just the latest month is fine; it's added to the matching location, or opened as a new
+          location. Soil water catches up next time you have signal.</li>
+      <li><b>Save a copy</b> (Farm tab): saves a new copy of this page with the current location's climate and soil water inside.
           Useful as a backup, or to share one paddock with your adviser.</li>
-      <li>A new square downloads its climate first, then soil water by itself: the last 13 months, then earlier years in the
+      <li>A new location downloads its climate first, then soil water by itself: the last 13 months, then earlier years in the
           background.</li>
     </ul>
   </section>
@@ -762,13 +773,48 @@
     <div class="row"><button class="btn small" id="btnCheckUpd">Check for a new version</button>
       <button class="btn small primary" id="btnInstall" hidden>Install app</button></div>
     <p class="note" id="aboutPwa" hidden>This is the web app. It keeps itself on this device and works without signal. When a new
-       version is out, it downloads in the background and a <b>Reload</b> button appears at the top. Your saved squares stay.</p>
-    <p class="note" id="aboutFile">A new version is a new file. Save it over this one, or next to it. Squares you've downloaded stay on this
+       version is out, it downloads in the background and a <b>Reload</b> button appears at the top. Your saved locations stay.</p>
+    <p class="note" id="aboutFile">A new version is a new file. Save it over this one, or next to it. Locations you've downloaded stay on this
        device and the new version opens them, as long as it's opened in the same browser. Use <b>Save a copy</b> on the Farm tab first if you're unsure.</p>
   </section>
 </main>
 <button class="btn primary" id="btnBack" hidden>← Back</button>
 <footer id="footer"></footer>
+
+<!-- What OpenPaddock is, shown once on first open and kept in the Guide (About OpenPaddock): one copy of the words. -->
+<template id="aboutText">
+  <p class="lead">How much water is in your paddock, and what does it mean for your next decision?
+     <b>Set it up once with signal, then use it anywhere.</b></p>
+  <ul>
+    <li><b>Rain and soil water</b>: this season's rain against every year since 1990, and how full the root zone is
+        compared with past years on the same date.</li>
+    <li><b>What it means now</b>: notes for your crops on sowing, frost, heat, hay and harvest, matched to the time of year.</li>
+    <li><b>The odds</b>: how often frost, a dry spell or a good finish has come by this date at your location.</li>
+  </ul>
+  <p><b>Why it's different</b></p>
+  <ul>
+    <li><b>Built for the paddock</b>: with signal, choose your locations; each downloads its records in a few seconds. After
+        that they open <b>with no signal</b>, and update by themselves when you're back in range.</li>
+    <li><b>Free and public</b>: SILO climate records and Bureau of Meteorology soil water, with published rules of thumb.
+        No subscription, no account, no ads. A free SILO email address is all it asks for.</li>
+    <li><b>Yours</b>: your locations and crops stay on your phone.</li>
+    <li><b>Explains itself</b>: tap <b>?</b> on any chart for what it shows and how to use it.</li>
+  </ul>
+  <p class="note">A location is one 5 km cell of SILO's grid: it covers your paddock and the country around it. Name it after
+     your paddock. OpenPaddock isn't a weather forecast (apart from a 7-day drying outlook, which needs signal), and it doesn't
+     replace your soil probe or your agronomist.</p>
+</template>
+
+<dialog id="welcomeDlg">
+  <form method="dialog">
+    <b class="dlgTitle">OpenPaddock</b>
+    <div data-about></div>
+    <div class="bar" style="flex-direction:column;align-items:stretch;gap:6px">
+      <button class="btn primary" value="choose">Choose my location</button>
+      <button class="btn ghost" value="example">Look at an example first (Black Mountain, ACT)</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="emailDlg">
   <form method="dialog">
@@ -4418,7 +4464,7 @@ const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 const MARK_A = "@@SILO-" + "DATA-BEGIN@@", MARK_B = "@@SILO-" + "DATA-END@@";
 // Filled in by `openpaddock build`.
 // mode: "file" = single downloadable file (checks GitHub releases); "pwa" = web app (its service worker updates it).
-const APP = { version: "0.5.0", built: "2026-12-10", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
+const APP = { version: "0.6.0", built: "2026-12-10", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
 
 // ---------- assumptions (edit to suit) ----------
 const FROST_T = 2.0, HEAT_T = 32.0, WUE = 20.0, EVAP_LOSS = 110.0, FALLOW_EFF = 0.30;
@@ -4566,7 +4612,7 @@ function mergeEmbed(p) {
   for (const [d, v] of EMBED.soil) if (!p.soil.has(d)) p.soil.set(d, v);
 }
 const squares = () => pref.get("squares", []);
-const sqName = k => (squares().find(s => s.key === k) || {}).name || `Square ${k.replace(",", ", ")}`;
+const sqName = k => (squares().find(s => s.key === k) || {}).name || `Location ${k.replace(",", ", ")}`;
 // Crops and the biodynamic setting belong to each square. Squares saved before this existed, and a brand-new
 // install, fall back to the last-used settings (prefs "crops" and "bd").
 function farmOf(key = ACTIVE) {
@@ -4590,7 +4636,7 @@ function upsertSquare(key, fields) {
     // A new square starts with the crops and practice of the square being looked at,
     // and joins that square's farm when it is right next to it.
     const from = list.find(s => s.key === ACTIVE), farm = from && from.farm && nextTo(key, ACTIVE) ? { farm: from.farm } : {};
-    list.push(Object.assign({ key, lat, lon, name: `Square ${lat}, ${lon}` }, farmOf(ACTIVE), farm, fields));
+    list.push(Object.assign({ key, lat, lon, name: `Location ${lat}, ${lon}` }, farmOf(ACTIVE), farm, fields));
   }
   else Object.assign(list[i], fields);
   pref.set("squares", list);
@@ -4714,7 +4760,7 @@ function render() {
   const histYears = []; for (let y = FY; y < CY; y++) if (dn(y, 1, 1) >= D.first && dn(y, 12, 31) <= last) histYears.push(y);
   document.title = `OpenPaddock · ${sqName(ACTIVE)}`;
   // A square with no name yet is called by its coordinates, so don't repeat them.
-  const named = !/^Square -?\d/.test(sqName(ACTIVE));
+  const named = !/^Location -?\d/.test(sqName(ACTIVE));
   document.getElementById("subtitle").innerHTML =
     `<b>${esc(sqName(ACTIVE))}</b>${named ? " · " + loc : META.elev ? " · " + META.elev + " m" : ""}<br>SILO data to <b>${fmt(last, { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}</b>` +
     ` · history ${histYears[0] ?? "–"}–${histYears[histYears.length - 1] ?? "–"} (${histYears.length} yrs)`;
@@ -4918,7 +4964,7 @@ function render() {
   let blightDays = 0; for (let n = last - 13; n <= last; n++) if (val("rain", n) >= 1 && val("tmin", n) >= 10) blightDays++;
   Object.assign(U, {
     // "the chosen square", plus its name when someone has given it one (default names are just coordinates)
-    place: /^Square -?\d/.test(sqName(ACTIVE)) ? "the chosen square" : `the chosen square, ${sqName(ACTIVE)}`,
+    place: /^Location -?\d/.test(sqName(ACTIVE)) ? "the chosen location" : `the chosen location, ${sqName(ACTIVE)}`,
     nYears: String(histYears.length), last: fmt(last, { day: "numeric", month: "short", year: "numeric" }),
     r30: mm(r30), e30: mm(e30), use30: mm(use30), need30: mm(need30), ml30: (need30 / 100).toFixed(1),
     falTot: sFal && mm(sFal.total), falDec: sFal && String(sFal.decile), falMed: sFal && mm(sFal.median),
@@ -4939,7 +4985,7 @@ function render() {
     (D.missing ? ` <b>${D.missing} days are missing</b> (from ${fmtShort(D.gapFrom)}) and count as zero rain.` : "");
   const hr = document.getElementById("historyRow");
   hr.hidden = !needsHistory();
-  document.getElementById("historyNote").textContent = `This square's record starts ${ymd(D.first)[0]}; download back to ${HISTORY_START_YEAR}.`;
+  document.getElementById("historyNote").textContent = `This location's record starts ${ymd(D.first)[0]}; download back to ${HISTORY_START_YEAR}.`;
   renderCompare();
 }
 
@@ -5041,7 +5087,7 @@ function renderCropNotes() {
     const more = g ? `<a class="more" href="#${g}">Which charts to watch, and why →</a>` : "";
     return `<div class="cn"><h3>${c.icon} ${c.name} <span class="chip">${r.stage}</span>${help}</h3>` +
       `<ul>${r.bullets.map(b => `<li>${b}</li>`).join("")}</ul>${more}</div>`;
-  }).join("") : `<button class="btn" onclick="showTab('tabFarm')">Choose crops for this square</button>`;
+  }).join("") : `<button class="btn" onclick="showTab('tabFarm')">Choose crops for this location</button>`;
 }
 
 // =================== FORECAST (Open-Meteo) ===================
@@ -5250,8 +5296,8 @@ function renderSoil() {
     { x: days, y: cur, name: "This year", line: { color: BLUE, width: 2.5 }, hovertemplate: "%{y:.0f}% full<extra></extra>", type: "scatter" },
   ], layout({ yaxis: { title: yt("% full"), range: [0, yMax] }, xaxis: { tickangle: 0 }, slider: true }));
   const first = Math.min(...SOIL.keys());
-  note.textContent = `Bureau of Meteorology AWRA-L model for this 5 km square, ${ymd(first)[0]} to ${fmt(last, { day: "numeric", month: "short", year: "numeric" })}` +
-    (busy ? " (more years downloading…)." : ".") + " A model with average soil for the square, not a measurement in your paddock.";
+  note.textContent = `Bureau of Meteorology AWRA-L model for this 5 km grid cell, ${ymd(first)[0]} to ${fmt(last, { day: "numeric", month: "short", year: "numeric" })}` +
+    (busy ? " (more years downloading…)." : ".") + " A model with average soil for the 5 km cell, not a measurement in your paddock.";
 }
 document.querySelectorAll("#segSoil button").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("#segSoil button").forEach(x => x.classList.toggle("on", x === b));
@@ -5334,14 +5380,14 @@ async function renderCompare() {
     const f = by(st => st.frost), cold = f[0], mild = f[f.length - 1], df = cold.st.frost - mild.st.frost;
     if (df >= 5) say.push(`${nm(cold)} has about ${r0(df)} more frost days a year than ${nm(mild)}` +
       (cold.st.spring - mild.st.spring >= 7 ? `, and its last spring frost is usually ${cold.st.spring - mild.st.spring} days later.` : "."));
-    if (!say.length) say.push("These squares have much the same climate.");
+    if (!say.length) say.push("These locations have much the same climate.");
   }
   document.getElementById("cmpSay").innerHTML = say.join(" ");
   const lasts = new Set(S.map(g => g.st.last)), missing = got.filter(g => !g.st).map(g => esc(g.s.name));
   document.getElementById("cmpNote").innerHTML = [
-    longOk ? `Typical-year rows use the same years for every square: ${y0}–${y1} (${y1 - y0 + 1} years). Rain is the median; frost and heat days are averages.`
-           : "The squares share fewer than 3 whole years of data, so long-term rows are left out. Use Get longer history above.",
-    lasts.size > 1 ? "<b>The squares have data to different days</b>: update them all for a fair comparison of recent rain." : "",
+    longOk ? `Typical-year rows use the same years for every location: ${y0}–${y1} (${y1 - y0 + 1} years). Rain is the median; frost and heat days are averages.`
+           : "The locations share fewer than 3 whole years of data, so long-term rows are left out. Use Get longer history above.",
+    lasts.size > 1 ? "<b>The locations have data to different days</b>: update them all for a fair comparison of recent rain." : "",
     missing.length ? `No data saved yet for ${missing.join(", ")}.` : "",
   ].filter(Boolean).join(" ");
   box.hidden = false;
@@ -5358,7 +5404,7 @@ document.getElementById("btnUpdFarm").addEventListener("click", () => {
 const cropNames = ids => CROPS.filter(c => ids.includes(c.id)).map(c => c.name).join(", ");
 function renderFarmSettings() {
   const { crops: sel, bd } = farmOf();
-  document.getElementById("farmSqName").textContent = ACTIVE ? sqName(ACTIVE) : "this square";
+  document.getElementById("farmSqName").textContent = ACTIVE ? sqName(ACTIVE) : "this location";
   document.getElementById("cropBoxes").innerHTML = CROPS.map(c =>
     `<label><input type="checkbox" value="${c.id}" ${sel.includes(c.id) ? "checked" : ""}> ${c.icon} ${c.name}</label>`).join("");
   document.getElementById("cropSummary").textContent =
@@ -5368,7 +5414,7 @@ function renderFarmSettings() {
   document.getElementById("applyAllRow").hidden = squares().length < 2;
   const farm = ACTIVE ? farmName(ACTIVE) : "", bf = document.getElementById("btnApplyFarm");
   bf.hidden = farmSquares(farm).length < 2 || farmSquares(farm).length === squares().length;
-  bf.textContent = `Use these for all squares on ${farm}`;
+  bf.textContent = `Use these for all locations on ${farm}`;
   applyGuideFilter();
   // Frost and heat: until a choice is made, show the frost-free season when every crop here is a frost-tender summer crop.
   if (!pref.get("pane", {}).segFrost)
@@ -5382,9 +5428,9 @@ function applyGuideFilter() {
     el.hidden = filter && !el.dataset.crop.split(" ").some(c => sel.includes(c));
   });
   const f = document.getElementById("guideFilter");
-  f.innerHTML = !sel.length ? "Tip: pick the crops for this square on the Farm tab and this Guide will show just those."
-    : SHOW_ALL ? `Showing all crops. <button class="btn small" id="gfBtn">Show only this square's crops</button>`
-    : `Showing the crops for ${ACTIVE ? esc(sqName(ACTIVE)) : "this square"} only. <button class="btn small" id="gfBtn">Show all crops</button>`;
+  f.innerHTML = !sel.length ? "Tip: pick the crops for this location on the Farm tab and this Guide will show just those."
+    : SHOW_ALL ? `Showing all crops. <button class="btn small" id="gfBtn">Show only this location's crops</button>`
+    : `Showing the crops for ${ACTIVE ? esc(sqName(ACTIVE)) : "this location"} only. <button class="btn small" id="gfBtn">Show all crops</button>`;
   const b = document.getElementById("gfBtn"); if (b) b.onclick = () => { SHOW_ALL = !SHOW_ALL; applyGuideFilter(); };
 }
 
@@ -5404,7 +5450,7 @@ function renderSquares() {
       ${s.key === ACTIVE ? "" : `<button class="btn small ghost" data-a="del" aria-label="Delete">✕</button>`}
     </div>`;
   const loose = list.filter(s => !s.farm);
-  document.getElementById("sqList").innerHTML = !list.length ? `<div class="empty">No saved squares yet.</div>` :
+  document.getElementById("sqList").innerHTML = !list.length ? `<div class="empty">No saved locations yet.</div>` :
     farms.map(f => `<div class="fm"><b>🏡 ${esc(f)}</b><button class="btn small ghost" data-farm="${esc(f)}">Rename farm</button></div>` +
       farmSquares(f).map(row).join("")).join("") +
     (farms.length && loose.length ? `<div class="fm"><b>Not in a farm</b></div>` : "") + loose.map(row).join("");
@@ -5433,7 +5479,7 @@ document.getElementById("sqList").addEventListener("click", async e => {
   const b = e.target.closest("button"), row = e.target.closest(".sq"); if (!row) return;
   const k = row.dataset.k, a = b ? b.dataset.a : "open";
   if (a === "open" && k !== ACTIVE) { const [lat, lon] = k.split(","); openSquare(lat, lon); }
-  else if (a === "rename") { const nm = prompt("Name for this square (e.g. House paddock):", sqName(k)); if (nm && nm.trim()) { upsertSquare(k, { name: nm.trim().slice(0, 40) }); renderSquares(); renderFarmSettings(); if (k === ACTIVE) render(); else renderCompare(); if (MAP.ready) refreshMap(); } }
+  else if (a === "rename") { const nm = prompt("Name for this location (e.g. House paddock):", sqName(k)); if (nm && nm.trim()) { upsertSquare(k, { name: nm.trim().slice(0, 40) }); renderSquares(); renderFarmSettings(); if (k === ACTIVE) render(); else renderCompare(); if (MAP.ready) refreshMap(); } }
   else if (a === "del") { if (confirm(`Delete “${sqName(k)}” and its saved data from this phone?`)) { await DB.del(k); pref.set("squares", squares().filter(s => s.key !== k)); renderSquares(); renderFarmSettings(); renderCompare(); if (MAP.ready) refreshMap(); } }
 });
 
@@ -5498,11 +5544,11 @@ async function selectCell(lat, lon, recenter) {
   const sl = snap(lat), so = snap(lon), k = keyOf(sl, so);
   MAP.sel = { lat: sl, lon: so };
   if (recenter) MAP.center = { lat: +sl, lon: +so };
-  const cached = k === ACTIVE ? "This is the square you're looking at." :
+  const cached = k === ACTIVE ? "This is the location you're looking at." :
     squares().some(s => s.key === k) ? "Saved on this phone — opens instantly." :
     k === EMBED_KEY ? "Built into this page — opens instantly." : `Not saved yet — downloads ${HISTORY_START_YEAR} to today from SILO (needs signal).`;
   document.getElementById("selBox").hidden = false;
-  document.getElementById("selTitle").textContent = `Square centred ${sl}, ${so}`;
+  document.getElementById("selTitle").textContent = `Location centred ${sl}, ${so}`;
   document.getElementById("selNote").textContent = `About 5 × 5.5 km. ${cached}`;
   document.getElementById("btnOpenSel").disabled = k === ACTIVE;
   if (MAP.ready) refreshMap();
@@ -5578,7 +5624,7 @@ async function openSquare(lat, lon) {
       activate(key, Object.assign({ lat: (+lat).toFixed(2), lon: (+lon).toFixed(2), histFrom: HISTORY_START_YEAR }, p.meta), p.rows);
       const saved = await saveActive(); renderSquares();
       setStatus(`Opened ${sqName(key)}: ${ymd(D.first)[0]}–${fmtShort(D.last)}.` + (saved ? " Saved on this phone." : " Couldn't save on this phone (storage full?)."), saved ? "ok" : "warn");
-    } catch (e) { setStatus(e.message === "cancelled" ? "Cancelled." : "Couldn't open that square: " + e.message, "warn"); busy(false); return; }
+    } catch (e) { setStatus(e.message === "cancelled" ? "Cancelled." : "Couldn't open that location: " + e.message, "warn"); busy(false); return; }
     busy(false);
   }
   MAP.sel = null; document.getElementById("selBox").hidden = true;
@@ -5665,7 +5711,7 @@ async function updateSquares(keys, label) {
   else renderCompare();
   renderSquares();
   busy(false);
-  setStatus(`Updated ${done} of ${keys.length} squares on ${label}.` + (failed.length ? " Couldn't update: " + failed.join(", ") + "." : ""),
+  setStatus(`Updated ${done} of ${keys.length} locations on ${label}.` + (failed.length ? " Couldn't update: " + failed.join(", ") + "." : ""),
     failed.length || done < keys.length ? "warn" : "ok");
 }
 
@@ -5674,9 +5720,9 @@ async function updateSquares(keys, label) {
 const needsHistory = () => !!D && D.first > dn(HISTORY_START_YEAR, 1, 1) && !(+META.histFrom <= HISTORY_START_YEAR);
 async function getLongerHistory() {
   if (!D) return downloadFirst();
-  const doneMsg = () => `This square already has all the history OpenPaddock uses (from ${ymd(D.first)[0]}).`;
+  const doneMsg = () => `This location already has all the history OpenPaddock uses (from ${ymd(D.first)[0]}).`;
   if (!needsHistory()) { render(); setStatus(doneMsg(), "ok"); return; }
-  busy(true); setStatus(`Downloading ${HISTORY_START_YEAR}–${ymd(D.first - 1)[0]} for this square…`);
+  busy(true); setStatus(`Downloading ${HISTORY_START_YEAR}–${ymd(D.first - 1)[0]} for this location…`);
   try {
     let p;
     try { p = await fetchSilo(META.lat, META.lon, dn(HISTORY_START_YEAR, 1, 1), D.first - 1); }
@@ -5694,7 +5740,7 @@ async function loadText(text, name) {
   let p; try { p = parseSilo(text); } catch (e) { setStatus("Couldn't read that file: " + e.message, "warn"); return; }
   const k = p.meta.lat ? keyOf(p.meta.lat, p.meta.lon) : ACTIVE;
   if (k !== ACTIVE) {
-    if (!confirm(`${name} is for ${k.replace(",", ", ")}, not the square you're looking at.\n\nOpen it as that grid square?`)) return;
+    if (!confirm(`${name} is for ${k.replace(",", ", ")}, not the location you're looking at.\n\nOpen it as that location?`)) return;
     const cached = await DB.get(k), c = cached ? parseCompact(cached.data)
       : (k === EMBED_KEY ? { rows: new Map(EMBED.rows), soil: new Map(EMBED.soil) } : { rows: new Map(), soil: new Map() });
     for (const [d, v] of p.rows) c.rows.set(d, v);
@@ -5710,7 +5756,7 @@ async function loadText(text, name) {
 window.loadSiloText = loadText;   // handy for testing from the console
 
 function saveCopy() {
-  if (!D) { setStatus("Nothing to save yet — download this square's data first (Update data).", "warn"); return; }
+  if (!D) { setStatus("Nothing to save yet — download this location's data first (Update data).", "warn"); return; }
   const a = PRISTINE.indexOf(MARK_A), b = PRISTINE.indexOf(MARK_B);
   // A saved copy is a standalone file, even when saved from the web app.
   // It also carries this square's name, crops and practice, so an adviser opening it sees the same notes.
@@ -5812,8 +5858,8 @@ document.getElementById("bdToggle").addEventListener("change", e => { setFarm({ 
 function applyFarmTo(farm) {
   const f = farmOf(), n = farm ? farmSquares(farm).length : squares().length;
   const what = (cropNames(f.crops) || "no crops") + (f.bd ? ", biodynamic" : "");
-  const where = farm ? `all ${n} squares on ${farm}` : `all ${n} saved squares`;
-  if (!confirm(`Use ${what} for ${where}?\n\nThis replaces the crops and setting in those squares.`)) return;
+  const where = farm ? `all ${n} locations on ${farm}` : `all ${n} saved locations`;
+  if (!confirm(`Use ${what} for ${where}?\n\nThis replaces the crops and setting in those locations.`)) return;
   pref.set("squares", squares().map(s => !farm || s.farm === farm ? Object.assign(s, { crops: f.crops.slice(), bd: f.bd }) : s));
   renderSquares();
   setStatus(`${where[0].toUpperCase() + where.slice(1)} now use ${what}.`, "ok");
@@ -5822,14 +5868,29 @@ document.getElementById("btnApplyAll").addEventListener("click", () => applyFarm
 document.getElementById("btnApplyFarm").addEventListener("click", () => applyFarmTo(farmName(ACTIVE)));
 document.querySelectorAll("#segMap button").forEach(x => x.classList.toggle("on", x.dataset.s === pref.get("mapStyle", "sat")));
 
+// =================== WELCOME (what OpenPaddock is; once on first open, and from the Guide) ===================
+document.querySelectorAll("[data-about]").forEach(el => el.replaceChildren(document.getElementById("aboutText").content.cloneNode(true)));
+// Resolves "choose" (go and pick a location) or "example" (look at the built-in location first).
+function welcome() {
+  const dlg = document.getElementById("welcomeDlg");
+  dlg.querySelector("button[value=example]").textContent = `Look at an example first (${sqName(EMBED_KEY)})`;
+  dlg.showModal(); dlg.scrollTop = 0;
+  return new Promise(r => dlg.addEventListener("close", () => { pref.set("welcomed", true); r(dlg.returnValue === "example" ? "example" : "choose"); }, { once: true }));
+}
+document.getElementById("btnWelcome").addEventListener("click", async () => {
+  if (await welcome() === "choose") { showTab("tabFarm"); return; }
+  if (ACTIVE !== EMBED_KEY) { const [lat, lon] = EMBED_KEY.split(","); openSquare(lat, lon); }
+  showTab("tabNow");
+});
+
 // =================== FIRST RUN (page built without data) ===================
 function showNoData() {
   D = null;
   document.getElementById("subtitle").innerHTML =
     `<b>${esc(sqName(ACTIVE))}</b> · ${META.lat}, ${META.lon}<br>No climate data on this device yet.`;
   document.getElementById("tiles").innerHTML = `<div class="tile" style="grid-column:1/-1"><b>Welcome to OpenPaddock.</b>
-    <div class="ts" style="margin-top:4px">Tap <b>Update data</b> to download ${HISTORY_START_YEAR}–today for this square (needs signal,
-    about 20 seconds). Or pick your own square on the <b>Farm</b> tab.</div></div>`;
+    <div class="ts" style="margin-top:4px">Tap <b>Update data</b> to download ${HISTORY_START_YEAR}–today for this location (needs signal,
+    about 20 seconds). Or pick your own location on the <b>Farm</b> tab.</div></div>`;
   document.querySelectorAll(".dash > section").forEach(s => { s.hidden = true; });
   document.querySelectorAll("[data-nodata]").forEach(e => { e.hidden = false; });
   document.getElementById("historyRow").hidden = true;
@@ -5933,9 +5994,12 @@ if (APP.mode === "pwa") {
 // =================== START ===================
 (async () => {
   migrateFarmSettings();
+  // Squares saved before 0.6 and still named by their coordinates ("Square -35.25, 149.10") become "Location …".
+  if (squares().some(s => /^Square -?\d/.test(s.name || "")))
+    pref.set("squares", squares().map(s => Object.assign(s, { name: (s.name || "").replace(/^Square (?=-?\d)/, "Location ") })));
   if (!squares().some(s => s.key === EMBED_KEY)) {
     const carried = Array.isArray(EMBED.meta.crops) ? { crops: EMBED.meta.crops, bd: !!EMBED.meta.bd } : {};
-    upsertSquare(EMBED_KEY, Object.assign({ name: EMBED.meta.name || "Home square" }, carried));
+    upsertSquare(EMBED_KEY, Object.assign({ name: EMBED.meta.name || "Home location" }, carried));
   }
   const want = pref.get("active", EMBED_KEY);
   let cached = await DB.get(want);
@@ -5948,7 +6012,11 @@ if (APP.mode === "pwa") {
     ACTIVE = key; META = Object.assign({}, EMBED.meta); ROWS = rows; SOIL = start.soil; pref.set("active", key);
     renderFarmSettings();
     showNoData();
-    await downloadFirst();
+    // A first open: say what OpenPaddock is, then either go and choose a location or download the example.
+    if (!pref.get("welcomed", false) && await welcome() === "choose") {
+      showTab("tabFarm");
+      setStatus("Tap your paddock on the map, use My location, or type coordinates, then Open this location. Do this with signal.");
+    } else await downloadFirst();
   } else {
     activate(key, cached ? cached.meta : EMBED.meta, rows, start.soil);
     if (cached && key === EMBED_KEY && EMBED.rows.size && D.last > Math.max(...EMBED.rows.keys())) setStatus(`Showing data saved on this phone (to ${fmtShort(D.last)}).`);
