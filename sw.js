@@ -1,7 +1,7 @@
 // OpenPaddock service worker: keeps the app on the device for offline use.
 // Filled in by `openpaddock build --pwa`; the cache name changes with every build, which is how updates arrive.
 "use strict";
-const CACHE = "openpaddock-0.3.1-7baf2578a9cc";
+const CACHE = "openpaddock-0.5.0-f3611305c13c";
 const SHELL = ["./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

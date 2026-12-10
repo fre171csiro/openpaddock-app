@@ -17,8 +17,9 @@
   * { box-sizing:border-box; }
   body { margin:0; background:#f9f9f9; color:var(--ink);
          font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-text-size-adjust:100%; }
-  header { padding:16px 16px 8px; padding-top:max(16px, env(safe-area-inset-top)); max-width:760px; margin:0 auto; }
-  h1 { font-size:20px; margin:0 0 2px; }
+  header { padding:10px 14px 4px; padding-top:max(10px, env(safe-area-inset-top)); max-width:760px; margin:0 auto; }
+  .hrow { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px; }
+  h1 { font-size:19px; margin:0; }
   .sub { color:var(--ink2); font-size:13px; }
   main { max-width:760px; margin:0 auto; padding:10px 10px 32px; }
   .bar { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
@@ -28,7 +29,8 @@
   .btn.ghost { font-weight:500; color:var(--ink2); }
   .btn.small { padding:6px 10px; font-size:13px; }
   .btn:disabled { opacity:.5; }
-  #status { font-size:13px; color:var(--ink2); margin:4px 2px 8px; min-height:18px; }
+  #status { font-size:13px; color:var(--ink2); margin:2px 0 4px; }
+  #status:empty { margin:0; }
   #status.warn { color:#a3400c; }
   #status.ok { color:#006c10; }
   #updBanner { background:#eaf3fd; border:1px solid #9dc8f7; border-radius:10px; padding:8px 10px; margin:6px 0; font-size:13px; }
@@ -36,7 +38,7 @@
   .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 12px; }
   .tile { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
   .tl { font-size:12px; color:var(--ink2); }
-  .tv { font-size:26px; font-weight:650; margin:2px 0; }
+  .tv { font-size:23px; font-weight:650; margin:1px 0; }
   .ts { font-size:12px; color:var(--ink2); }
   section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 8px 6px; margin:0 0 12px; }
   h2 { font-size:16px; margin:0 6px 2px; }
@@ -62,10 +64,28 @@
           border-bottom:1px solid var(--line); }
   .tabs .seg { margin:0; }
   .tabs .seg button { font-size:14px; padding:10px 2px; }
+  /* "?" beside a heading: opens the Guide at that chart's notes */
+  .cn .more { display:inline-block; font-size:13px; color:var(--blue); text-decoration:none; margin:2px 0 4px; }
+  #cropsNowQ a { color:var(--blue); }
+  h2 .help, .cn h3 .help { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; margin-left:6px;
+             border-radius:50%; border:1px solid #9dc8f7; background:#eaf3fd; color:var(--blue); font-size:13px; font-weight:700;
+             text-decoration:none; vertical-align:1px; }
+  .cn h3 .help { margin-left:auto; }   /* crop cards: "?" at the right-hand end */
+  #btnBack { position:fixed; left:50%; transform:translateX(-50%); bottom:max(16px, env(safe-area-inset-bottom)); z-index:6;
+             border-radius:999px; box-shadow:0 2px 10px rgba(0,0,0,.25); }
   /* guide */
   .doc section { padding:14px 14px 8px; scroll-margin-top:64px; }
   .doc h2 { margin:0 0 6px; }
-  .doc h3 { font-size:14px; margin:12px 0 4px; }
+  .doc h3 { font-size:14px; margin:12px 0 4px; scroll-margin-top:64px; }
+  .doc li[id] { scroll-margin-top:64px; }
+  /* Guide sections open and close from their heading */
+  .doc > section[id] > h2 { cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
+  .doc > section[id] > h2::after { content:"▾"; color:var(--ink2); font-weight:400; }
+  .doc > section[id].open > h2::after { content:"▴"; }
+  .doc > section[id]:not(.open) > :not(h2) { display:none; }
+  .doc > section[id]:not(.open) { padding-bottom:12px; }
+  .doc > section[id]:not(.open) > h2 { margin:0; }
+  #tabHelp { padding-bottom:72px; }   /* room for the Back button */
   .doc p, .doc li { font-size:14px; margin:4px 0 8px; }
   .doc ul { padding-left:20px; margin:4px 0 8px; }
   .live { font-weight:650; color:var(--blue); }
@@ -136,46 +156,35 @@
 </style></head>
 <body>
 <header>
-  <h1>OpenPaddock</h1>
-  <div class="sub" id="subtitle">Loading…</div>
-  <div class="bar">
-    <button class="btn primary" id="btnRefresh">↻ Update data</button>
-    <button class="btn" id="btnFile">Load data file</button>
-    <button class="btn" id="btnSave">Save updated copy</button>
-    <input type="file" id="fileInput" accept=".txt,text/plain" hidden>
+  <div class="hrow">
+    <h1>OpenPaddock</h1>
+    <button class="btn small primary" id="btnRefresh">↻ Update data</button>
   </div>
+  <div class="sub" id="subtitle">Loading…</div>
   <div id="status"></div>
   <div id="updBanner" hidden></div>
 </header>
 <nav class="tabs"><div class="seg" id="segTabs">
-  <button data-t="tabDash" class="on">Dashboard</button>
-  <button data-t="tabFarm">Farm &amp; map</button>
-  <button data-t="tabHelp">How to use</button>
+  <button data-t="tabNow" class="on">Now</button>
+  <button data-t="tabSeason">Season</button>
+  <button data-t="tabPlan">Plan</button>
+  <button data-t="tabFarm">Farm</button>
+  <button data-t="tabHelp">Guide</button>
 </div></nav>
 
-<!-- ======================= DASHBOARD ======================= -->
-<main id="tabDash">
+<!-- ======================= NOW: this week ======================= -->
+<main id="tabNow" class="dash">
   <div class="tiles" id="tiles"></div>
 
-  <section id="cmpBox" hidden>
-    <h2>Compare squares on <span id="cmpFarm"></span></h2>
-    <p class="q">Each square keeps its own numbers. Squares next to each other can differ a lot, mostly with height, so they are
-       compared side by side, not averaged. Tap a name to open that square.</p>
-    <div class="cmpWrap"><table><thead id="cmpHead"></thead><tbody id="cmpRows"></tbody></table></div>
-    <p class="big" id="cmpSay"></p>
-    <p class="note" id="cmpNote"></p>
-    <div class="row"><button class="btn small" id="btnUpdFarm">↻ Update all squares on this farm</button></div>
-  </section>
-
   <section>
-    <h2>Your crops right now</h2>
+    <h2>Your crops right now <a class="help" href="#h-c-crops" aria-label="Guide: your crops right now">?</a></h2>
     <p class="q" id="cropsNowQ"></p>
     <div class="crops-now" id="cropsNow"></div>
   </section>
 
   <section id="fcBox">
-    <h2>Next 7 days: drying weather (forecast)</h2>
-    <p class="q">Each day rated for cutting and curing hay or for harvest, from a weather forecast for this square.
+    <h2>Next 7 days: drying weather <a class="help" href="#h-c-fc" aria-label="Guide: next 7 days">?</a></h2>
+    <p class="q">A forecast for this square, with each day rated for cutting and curing hay, or for harvest.
        Check the BoM forecast and warnings as well.</p>
     <p class="big" id="fcText"></p>
     <div class="fcWrap"><table class="fc"><thead><tr><th>Day</th><th>Drying</th><th>Rain</th><th>Max / min</th><th>Humidity</th><th>Wind</th></tr></thead>
@@ -183,93 +192,113 @@
     <p class="note" id="fcNote"></p>
   </section>
 
-  <section>
-    <h2>Rainfall: how does this season compare?</h2>
-    <p class="q">Blue line = this period. Shaded = range in past years (dark band is the middle 40%).</p>
-    <div class="seg" id="segRain">
-      <button data-p="pFal" class="on">Fallow Nov–Mar</button>
-      <button data-p="pGs">Season Apr–Oct</button>
-      <button data-p="pCy">Calendar year</button>
+  <section id="recentBox">
+    <h2>Last 60 days <a class="help" href="#h-c-recent" aria-label="Guide: last 60 days">?</a></h2>
+    <div class="seg sub" id="segRecent">
+      <button data-p="cTemp" class="on">Temperature</button>
+      <button data-p="cRain">Rain and evaporation</button>
     </div>
+    <p class="q" id="tempQ" data-show="cTemp"></p>
+    <p class="q" data-show="cRain" hidden>When the rain bars sit well below the evaporation line, the soil is drying out. Slide back for the past year.</p>
+    <div class="pane on" id="cTemp"></div>
+    <div class="pane" id="cRain"></div>
+  </section>
+</main>
+
+<!-- ======================= SEASON: how it's going ======================= -->
+<main id="tabSeason" class="dash" hidden>
+  <div class="empty" data-nodata hidden>No climate data yet. Tap <b>↻ Update data</b> at the top, or open a square on the <b>Farm</b> tab.</div>
+  <section id="rainBox">
+    <h2>Rain: is this season wet or dry? <a class="help" href="#h-c-rain" aria-label="Guide: rain">?</a></h2>
+    <div class="seg sub" id="segRain">
+      <button data-p="pFal" class="on">Fallow</button>
+      <button data-p="pGs">Season</button>
+      <button data-p="pCy">Year</button>
+      <button data-p="pMonth">Monthly</button>
+    </div>
+    <p class="q" data-show="pFal">Fallow: rain from 1 November to 31 March, refilling the soil before winter crops.</p>
+    <p class="q" data-show="pGs" hidden>Growing season: rain from 1 April to 31 October, for winter crops and garlic.</p>
+    <p class="q" data-show="pCy" hidden>The calendar year, from 1 January.</p>
+    <p class="q" data-show="pFal pGs pCy">Blue line: rain added up since the start. Grey bands: past years. The light band covers
+       8 years in 10, the dark band the middle 4 in 10. Under the bands is a dry season; over them, a wet one.</p>
+    <p class="q" id="monthTitle" data-show="pMonth" hidden></p>
     <div class="pane on" id="pFal"></div>
     <div class="pane" id="pGs"></div>
     <div class="pane" id="pCy"></div>
+    <div class="pane" id="pMonth"><div id="cMonth"></div></div>
   </section>
 
   <section id="soilBox">
-    <h2>Soil water: last 12 months</h2>
-    <p class="q">How full the soil is, from the Bureau's water balance model. Blue line = this year. Shaded = range in past years on the same dates.</p>
+    <h2>Soil water: last 12 months <a class="help" href="#h-soil" aria-label="Guide: soil water">?</a></h2>
     <div class="seg" id="segSoil">
       <button data-v="0" class="on">Root zone 0–100 cm</button>
       <button data-v="1">Topsoil 0–10 cm</button>
     </div>
+    <p class="q">How full the soil is, from the Bureau's water balance model. Blue line: this year. Grey bands: the same
+       dates in past years.</p>
     <p class="big" id="soilText"></p>
     <div id="cSoil"></div>
     <p class="note" id="soilNote"></p>
   </section>
+</main>
 
+<!-- ======================= PLAN: timing and yield ======================= -->
+<main id="tabPlan" class="dash" hidden>
+  <div class="empty" data-nodata hidden>No climate data yet. Tap <b>↻ Update data</b> at the top, or open a square on the <b>Farm</b> tab.</div>
   <section id="hayBox">
-    <h2>Hay and harvest: chance of a dry spell</h2>
+    <h2>Hay and harvest: chance of a dry spell <a class="help" href="#h-c-hay" aria-label="Guide: hay and harvest">?</a></h2>
     <p class="q">How often past years had a run of good drying days (no rain, strong evaporation) starting in each half-month.
-       Higher is better for cutting and curing hay, or harvesting. The orange dash-dot line is today.</p>
+       Higher is better for hay or harvest. The orange dash-dot line is today.</p>
     <p class="big" id="hayText"></p>
     <div id="cHay"></div>
     <p class="note" id="hayNote"></p>
   </section>
 
-  <section>
-    <h2 id="outlookTitle">Next season: what yield could the water support?</h2>
-    <p class="q" id="outlookQ"></p>
-    <table><thead><tr><th>If the season is…</th><th>Apr–Oct rain</th><th>Yield potential</th></tr></thead>
-      <tbody id="outlookRows"></tbody></table>
-    <p class="note" id="outlookNote"></p>
+  <section id="frostBox">
+    <h2>Frost and heat <a class="help" href="#h-c-frost" aria-label="Guide: frost and heat">?</a></h2>
+    <div class="seg sub" id="segFrost">
+      <button data-p="paneFH" class="on">Flowering (winter crops)</button>
+      <button data-p="paneFF">Frost-free (summer crops)</button>
+    </div>
+    <div class="pane on" id="paneFH">
+      <p class="q">Blue line: chance of another frost after this date. Orange line: chance a hot day has already come by
+         this date. Flowering is safest where both lines are low.</p>
+      <p class="big" id="windowText"></p>
+      <div id="cFH"></div>
+      <p class="note" id="fhNote"></p>
+    </div>
+    <div class="pane" id="paneFF">
+      <p class="q">Chance of at least one frost in each week, July to June. The gap in the middle is the frost-free window.</p>
+      <p class="big" id="ffText"></p>
+      <div id="cFF"></div>
+      <p class="note">“1 year in 5” dates are the cautious ones: plant after the late date, and plan to harvest before the early one.</p>
+    </div>
   </section>
 
-  <section>
-    <h2>Water-limited yield potential by year</h2>
-    <p class="q">Compare your actual paddock yields against this — a big gap means something other than water is limiting yield.</p>
-    <div id="cYield"></div>
-  </section>
-
-  <section>
-    <h2>Flowering window: frost vs heat</h2>
-    <p class="q">Blue: chance of a frost still to come after a date. Orange: chance a heat day has already occurred.
-       Aim to flower where both are low.</p>
-    <p class="big" id="windowText"></p>
-    <div id="cFH"></div>
-    <p class="note" id="fhNote"></p>
-  </section>
-
-  <section>
-    <h2>Frost-free season (summer crops)</h2>
-    <p class="q">Chance of at least one frost in each week, July to June. The gap in the middle is your frost-free window.</p>
-    <p class="big" id="ffText"></p>
-    <div id="cFF"></div>
-    <p class="note">“1 year in 5” dates are the cautious ones: plant after the late date, plan to harvest before the early one.</p>
-  </section>
-
-  <section>
-    <h2>Last 60 days: temperature</h2>
-    <p class="q" id="tempQ"></p>
-    <div id="cTemp"></div>
-  </section>
-
-  <section>
-    <h2>Last 60 days: rain and evaporation</h2>
-    <p class="q">Rain bars well below the evaporation line means the soil profile is drying.</p>
-    <div id="cRain"></div>
-  </section>
-
-  <section>
-    <h2 id="monthTitle">Monthly rain vs median</h2>
-    <div id="cMonth"></div>
+  <section id="yieldBox">
+    <h2>Wheat yield the rain could support <a class="help" href="#h-c-yield" aria-label="Guide: yield">?</a></h2>
+    <div class="seg sub" id="segYield">
+      <button data-p="paneNext" class="on" id="outlookTitle">Next season</button>
+      <button data-p="paneYears">Past years</button>
+    </div>
+    <div class="pane on" id="paneNext">
+      <p class="q" id="outlookQ"></p>
+      <table><thead><tr><th>If the season is…</th><th>Apr–Oct rain</th><th>Yield potential</th></tr></thead>
+        <tbody id="outlookRows"></tbody></table>
+      <p class="note" id="outlookNote"></p>
+    </div>
+    <div class="pane" id="paneYears">
+      <p class="q">The most wheat the rain allowed each year. Set your own paddock yields against it: a big gap means
+         something other than water held the crop back.</p>
+      <div id="cYield"></div>
+    </div>
   </section>
 </main>
 
-<!-- ======================= FARM & MAP ======================= -->
+<!-- ======================= FARM: map, squares, crops ======================= -->
 <main id="tabFarm" hidden>
   <section>
-    <h2>Choose a SILO grid square</h2>
+    <h2>Choose a grid square <a class="help" href="#h-farm" aria-label="Guide: Farm tab">?</a></h2>
     <p class="q">SILO data comes in squares about 5 km across. Tap your paddock on the map, use your GPS, or type coordinates.
        Squares you open are saved on this phone, so you can switch between them without signal.</p>
     <div class="seg" id="segMap" style="margin-bottom:0">
@@ -293,7 +322,7 @@
 
   <section>
     <h2>Saved squares and farms</h2>
-    <p class="q">Blue dot = the square the dashboard is showing. Put squares in a farm to compare them side by side on the Dashboard.</p>
+    <p class="q">The blue dot marks the square on screen. Put squares in a farm to compare them side by side below.</p>
     <div id="sqList"></div>
     <div class="row" id="historyRow" hidden>
       <button class="btn small" id="btnHistory">Get longer history</button>
@@ -317,29 +346,59 @@
       <button class="btn small" id="btnApplyAll">Use these for all my squares</button>
     </div>
     <p class="note">Each saved square keeps its own crops and this setting, so different paddocks or blocks can differ. A new square
-       starts with the crops of the square you were looking at. They tailor “Your crops right now” and the How to use guide.</p>
+       starts with the crops of the square you were looking at. They tailor “Your crops right now” and the Guide.</p>
+  </section>
+
+  <section id="cmpBox" hidden>
+    <h2>Compare squares on <span id="cmpFarm"></span> <a class="help" href="#h-farm-cmp" aria-label="Guide: compare squares">?</a></h2>
+    <p class="q">Each square keeps its own numbers. Squares next to each other can differ a lot, mostly with height, so they are
+       compared side by side, not averaged. Tap a name to open that square.</p>
+    <div class="cmpWrap"><table><thead id="cmpHead"></thead><tbody id="cmpRows"></tbody></table></div>
+    <p class="big" id="cmpSay"></p>
+    <p class="note" id="cmpNote"></p>
+    <div class="row"><button class="btn small" id="btnUpdFarm">↻ Update all squares on this farm</button></div>
+  </section>
+
+  <section>
+    <h2>Share or back up <a class="help" href="#h-update" aria-label="Guide: keeping it up to date">?</a></h2>
+    <p class="q">Save a copy of this page with the square's data inside, to keep as a backup or send to your adviser. With no signal,
+       load a SILO file downloaded on another computer.</p>
+    <div class="row">
+      <button class="btn" id="btnSave">Save a copy</button>
+      <button class="btn" id="btnFile">Load a SILO file</button>
+      <input type="file" id="fileInput" accept=".txt,text/plain" hidden>
+    </div>
   </section>
 </main>
 
 <!-- ======================= HOW TO USE ======================= -->
 <main id="tabHelp" class="doc" hidden>
   <section>
-    <h2>How to use this dashboard</h2>
-    <p>This page shows the past climate of <b><span data-u="place"></span></b> (a SILO grid square about 5 km across, picked on the
-       <b>Farm &amp; map</b> tab): what has happened this season and how it compares
-       with the last <span data-u="nYears"></span> years. It helps answer “is this season normal?”, “when is it safe to plant?” and
-       “how much water will the crop need?”. Apart from a 7-day drying forecast for hay and harvest, it is <b>history, not a
-       forecast</b>; check the BoM forecast and warnings for the next few days.</p>
-    <p>Numbers in <span class="live">blue</span> on this page come from the data loaded right now (to <span data-u="last"></span>),
-       so the examples update every time you press <b>Update data</b> or switch grid square.</p>
+    <h2>Guide</h2>
+    <p>OpenPaddock shows the past climate of <b><span data-u="place"></span></b>, a grid square about 5 km across that you chose on the
+       <b>Farm</b> tab: what has happened this season, and how it compares with the last <span data-u="nYears"></span> years.
+       It helps answer “is this season normal?”, “when is it safe to plant?” and “how much water will the crop need?”.
+       Apart from the 7-day drying forecast, it is <b>history, not a forecast</b>: check the BoM forecast and warnings for the
+       next few days.</p>
+    <ul>
+      <li><b>Now</b>: this week. Summary tiles, notes for your crops, the 7-day drying forecast and the last 60 days.</li>
+      <li><b>Season</b>: how this season is going. Rain against past years, and soil water.</li>
+      <li><b>Plan</b>: timing and yield. Dry spells for hay and harvest, frost and heat, and the wheat yield the rain could support.</li>
+      <li><b>Farm</b>: pick squares on the map, choose crops, compare squares, and save or load a copy.</li>
+    </ul>
+    <p>Tap <b>?</b> beside a heading to jump to its notes here. Numbers in <span class="live">blue</span> come from the data loaded
+       now (to <span data-u="last"></span>), so they change when you update or switch square.</p>
     <p class="eg" id="guideFilter"></p>
     <div class="toc">
-      <a href="#h-basics">Basics</a><a href="#h-charts">Each chart</a><a href="#h-farm">Farm &amp; map</a>
+      <a href="#h-basics">Basics</a><a href="#h-now">Now</a><a href="#h-season">Season</a><a href="#h-plan">Plan</a>
+      <a href="#h-soil">Soil water</a><a href="#h-farm">Farm</a>
       <a href="#h-garlic" data-crop="garlic">Garlic</a><a href="#h-potato" data-crop="potato">Potato</a>
       <a href="#h-pumpkin" data-crop="pumpkin">Pumpkin</a><a href="#h-cereal" data-crop="wheat barley canola">Wheat, barley, canola</a>
-      <a href="#h-hay" data-crop="hay">Hay &amp; pasture</a>
-      <a href="#h-bd" class="only-bd">Biodynamic</a><a href="#h-soil">Soil water</a><a href="#h-update">Keeping it up to date</a><a href="#h-limits">Limits</a>
+      <a href="#h-sorghum" data-crop="sorghum">Sorghum</a><a href="#h-hay" data-crop="hay">Hay &amp; pasture</a>
+      <a href="#h-bd" class="only-bd">Biodynamic</a><a href="#h-update">Keeping it up to date</a><a href="#h-days">Which day is which</a>
+      <a href="#h-limits">Limits</a>
     </div>
+    <p class="note">Tap a heading below to open or close it. <button class="btn small" id="btnGuideAll">Open all</button></p>
   </section>
 
   <section id="h-basics">
@@ -366,17 +425,17 @@
        2–3°C colder, so a screen minimum of <b>2°C or below</b> is counted as a frost. Heat days are a screen maximum of <b>32°C or above</b>.</p>
   </section>
 
-  <section id="h-charts">
-    <h2>What each chart tells you</h2>
-    <h3>Summary tiles</h3>
-    <p>A quick check of the last week and month. Compare <b>rain, last 30 days</b> with the evaporation beside it: if evaporation is much
-       bigger, soils are drying out.</p>
+  <section id="h-now">
+    <h2>Now tab: this week</h2>
+    <h3 id="h-c-tiles">Summary tiles</h3>
+    <p>A quick check of the last week and month. Compare <b>rain, last 30 days</b> with the evaporation under it: if evaporation is much
+       bigger, the soil is drying out. The soil water tiles are explained under <a href="#h-soil">Soil water</a>.</p>
     <div class="eg"><b>Right now</b>Last 30 days: <span class="live" data-u="r30"></span> rain vs <span class="live" data-u="e30"></span>
        evaporation, so a full crop would have needed about <span class="live" data-u="need30"></span> on top of the rain.</div>
-    <h3>Your crops right now</h3>
-    <p>Short notes for the crops picked for this square on the Farm &amp; map tab, matched to the time of year and the latest data.
-       Switch squares and the notes switch with them.</p>
-    <h3>Next 7 days: drying weather (forecast)</h3>
+    <h3 id="h-c-crops">Your crops right now</h3>
+    <p>Short notes for the crops you ticked for this square on the Farm tab, matched to the time of year and the latest data.
+       Switch squares and the notes switch with them. Each crop has its own section further down this Guide.</p>
+    <h3 id="h-c-fc">Next 7 days: drying weather</h3>
     <p>The one forecast on the page, from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, a free
        service that blends the major weather models (CC BY 4.0). It needs signal, downloads by itself, and the last download is kept
        for a day so you can still see it in the paddock. Each day is rated for cutting, curing and harvest:</p>
@@ -389,11 +448,27 @@
     <p>The line above the table gives the longest run of good days. Hay usually needs 3 or more in a row; silage or baleage 1–2.
        Orange marks hot days and strong winds, which dry hay fast but can shatter lucerne leaves or blow windrows. It's a model
        forecast for a 5 km square: the Bureau's forecast and warnings, and your own sky, still come first.</p>
-    <h3>Rainfall: how does this season compare?</h3>
+    <h3 id="h-c-recent">Last 60 days: temperature, rain and evaporation</h3>
+    <p>Two charts: switch between them with the buttons. <b>Temperature</b> shows recent frosts and hot days against the dotted threshold lines.
+       <b>Rain and evaporation</b> shows whether rain has kept up with evaporation. Runs of several wet, mild days matter for
+       disease (see the crop sections). Both hold the past year: slide back to see earlier months.</p>
+  </section>
+
+  <section id="h-season">
+    <h2>Season tab: how it's going</h2>
+    <h3 id="h-c-rain">Rain: is this season wet or dry?</h3>
     <p>The blue line is rain added up since the start of the period. The light band covers 8 years in 10 and the darker band the middle 4 in 10.
        If the blue line is <b>under the bands</b>, it is a dry season; <b>over the bands</b>, a wet one. Switch between the
-       <b>fallow</b> (Nov–Mar, refilling the soil), the <b>growing season</b> (Apr–Oct, winter crops and garlic) and the <b>calendar year</b>.</p>
-    <h3>Hay and harvest: chance of a dry spell</h3>
+       <b>fallow</b> (Nov–Mar, refilling the soil), the <b>growing season</b> (Apr–Oct, winter crops and garlic) and the <b>year</b>.</p>
+    <p><b>Monthly</b> sets each month this year (blue) against a normal month (grey, the median). Good for spotting a dry spring
+       or a wet harvest month.</p>
+    <h3>Soil water</h3>
+    <p>How full the soil is now and through the last 12 months, against past years. See <a href="#h-soil">Soil water</a>.</p>
+  </section>
+
+  <section id="h-plan">
+    <h2>Plan tab: timing and yield</h2>
+    <h3 id="h-c-hay">Hay and harvest: chance of a dry spell</h3>
     <p>Hay cures, and grain and bulbs harvest best, in a run of <b>good drying days</b>: under 1 mm of rain and at least 4 mm of
        evaporation (a warm, sunny, breezy day). For each half-month the three lines show how often past years had a run of 3, 4 or
        5 such days starting then. Pasture hay usually needs 3–4 days and lucerne 4–6. Where the lines are low, silage or baleage
@@ -404,30 +479,26 @@
        Good drying days: <span class="live" data-u="hayGood7"></span>.</div>
     <p>This is the odds from history, not a forecast: use it to plan when to shut up paddocks or book a contractor, then check the
        forecast before you cut. Humidity, wind and dew also change drying speed, and SILO doesn't give those.</p>
-    <h3>Next season: yield potential table and bars by year</h3>
-    <p>A water-limited yield ceiling for <b>dryland wheat</b>, from season rain plus some stored fallow rain. Use it for budgeting
-       nutrients and inputs, and compare your actual yields with the bars to see if something other than water held the crop back. It does
-       not apply to irrigated vegetables.</p>
-    <h3>Flowering window: frost vs heat</h3>
-    <p>For crops that flower in spring. The blue line falls as frost risk passes; the orange line rises as heat risk arrives. Where they
-       cross is the lowest-risk time for flowering, about <span class="live" data-u="window"></span> here.</p>
-    <h3>Frost-free season</h3>
-    <p>Bars show how often each week has had a frost. For frost-tender summer crops, plant after the late spring frost date and
-       finish before the early autumn frost date.</p>
+    <h3 id="h-c-frost">Frost and heat</h3>
+    <p><b>Flowering (winter crops)</b> is for crops that flower in spring. The blue line falls as frost risk passes; the orange line
+       rises as heat risk arrives. Where they cross is the lowest-risk time for flowering, about
+       <span class="live" data-u="window"></span> here.</p>
+    <p><b>Frost-free (summer crops)</b>: bars show how often each week has had a frost. For frost-tender summer crops, plant after
+       the late spring frost date and finish before the early autumn frost date.</p>
     <div class="eg"><b>Right now</b>Last spring frost: median <span class="live" data-u="springMed"></span>, but 1 year in 5 it's after
        <span class="live" data-u="spring80"></span>. First autumn frost: median <span class="live" data-u="autumnMed"></span>, 1 year in 5 before
        <span class="live" data-u="autumn20"></span>. Frost-free days: median <span class="live" data-u="ffdMed"></span>, 1 year in 5 only
        <span class="live" data-u="ffd20"></span>.</div>
-    <h3>Last 60 days: temperature, rain and evaporation</h3>
-    <p>Shows recent frosts and hot days against the dotted threshold lines, and whether rain has kept up with evaporation. Runs of several
-       wet, mild days matter for disease (see the crop sections).</p>
-    <h3>Monthly rain vs median</h3>
-    <p>Grey bars are a normal month; blue bars are this year. Good for spotting a dry spring or a wet harvest month.</p>
+    <h3 id="h-c-yield">Wheat yield the rain could support</h3>
+    <p>The most <b>dryland wheat</b> the water could grow, from season rain plus some stored fallow rain. <b>Next season</b> gives
+       it for a dry, a median and a wet season ahead: use it to budget nitrogen and other inputs. <b>Past years</b> shows it for each
+       year: set your own yields against the bars, and a big gap means something other than water held the crop back. It does
+       not apply to irrigated vegetables.</p>
   </section>
 
   <section id="h-soil">
     <h2>Soil water</h2>
-    <p>The two soil water tiles and the <b>Soil water</b> chart come from the Bureau of Meteorology's water balance model,
+    <p>The two soil water tiles (Now tab) and the <b>Soil water</b> chart (Season tab) come from the Bureau of Meteorology's water balance model,
        AWRA-L, the one behind the <a href="https://awo.bom.gov.au/" target="_blank" rel="noopener">Australian Water Outlook</a>.
        Each day it adds rain to the soil and takes off what plants use and what evaporates, drains and runs off, for the same
        5 km square as the climate data.</p>
@@ -451,13 +522,13 @@
   </section>
 
   <section id="h-farm">
-    <h2>Farm &amp; map tab</h2>
+    <h2>Farm tab</h2>
     <ul>
       <li><b>Pick a square</b>: tap the map (satellite view helps you find your paddocks), press <b>My location</b> while standing in the
-          paddock, or type latitude and longitude. The orange box is the square you picked; press <b>Open this square</b>.</li>
+          paddock, or type latitude and longitude. The orange box is the square you chose; press <b>Open this square</b>.</li>
       <li>A new square downloads its full history from SILO (needs signal, takes a few seconds). After that it's <b>saved on this phone</b>
           and opens instantly, even with no signal.</li>
-      <li><b>Saved squares</b>: tap one to switch the dashboard to it. Rename squares (“House paddock”, “River flat”), or delete ones you
+      <li><b>Saved squares</b>: tap one to show it on every tab. Rename squares (“House paddock”, “River flat”), or delete ones you
           no longer need. Update data always updates the square you're looking at.</li>
       <li><b>Crops</b> and <b>Biodynamic / no synthetic chemicals</b> belong to each square, so a garlic paddock and a wheat block, or an
           organic block beside a conventional one, each get the right advice. A new square starts with the settings of the square you came
@@ -465,11 +536,12 @@
       <li><b>Farms</b>: a farm is a group of squares, for example the paddocks of one property. Choose a farm for each square
           from the list under its name, or pick <b>New farm…</b>. A new square right next to a farm square joins that farm.
           Use <b>Rename farm</b> to change the name. A farm ends when its last square leaves it.</li>
-      <li>When the square you're looking at is in a farm with other squares, the Dashboard shows <b>Compare squares</b>: rain,
+      <li id="h-farm-cmp">When the square you're looking at is in a farm with other squares, this tab shows <b>Compare squares</b>: rain,
           this season so far, a typical year's rain, frost and heat days and the usual last spring frost for each square,
           over the same years. The squares are <b>not averaged</b>: squares a few kilometres apart can differ by a fifth in rain and by
           about 20 frost days a year when one is a few hundred metres higher, and the average would fit neither. <b>Update all squares on this
           farm</b> brings them all to the same day.</li>
+      <li><b>Share or back up</b>: <b>Save a copy</b> and <b>Load a SILO file</b>; see <a href="#h-update">Keeping it up to date</a>.</li>
     </ul>
   </section>
 
@@ -479,13 +551,13 @@
        Frost-hardy, and it needs a cold winter to bulb well.</p>
     <h3>Which charts to watch</h3>
     <ul>
-      <li><b>Rainfall, Season Apr–Oct</b>: garlic's season is almost exactly this window. A season under the bands means more
+      <li><b>Rain, Season Apr–Oct</b> (Season tab): garlic's season is almost exactly this window. A season under the bands means more
           irrigation was needed.
           <span class="eg" style="display:block"><b>Example</b><span data-u="curGs"></span> season rain was <span class="live" data-u="gsTot"></span>
           (decile <span class="live" data-u="gsDec"></span>; median <span data-u="gsMed"></span>).</span></li>
-      <li><b>Monthly rain, Sep–Nov</b>: bulbs size up in spring. Water stress then gives small bulbs, so if these months are below the
+      <li><b>Rain, Monthly, Sep–Nov</b> (Season tab): bulbs size up in spring. Water stress then gives small bulbs, so if these months are below the
           grey bars, irrigate to keep the soil moist.</li>
-      <li><b>Last 60 days, rain vs evaporation</b>: about 2–4 weeks before harvest, stop irrigating so the bulbs firm up and cure. A run of
+      <li><b>Last 60 days, rain and evaporation</b> (Now tab): about 2–4 weeks before harvest, stop irrigating so the bulbs firm up and cure. A run of
           dry days with high evaporation is your harvest and curing window. Rain at harvest raises the risk of staining and rots.</li>
       <li><b>Heat days</b>: hot spells (32°C+) while bulbing hurry the crop to maturity and can mean smaller bulbs.</li>
       <li><b>Mild, humid spells in spring</b> (several wet days with minimums above about 10°C) favour garlic rust; check the crop after them.
@@ -501,11 +573,11 @@
        mild weather, and the crop needs a lot of water from flowering onward.</p>
     <h3>Which charts to watch</h3>
     <ul>
-      <li><b>Frost-free season</b>: plant so the shoots come up after the late frost date. Shoots usually emerge 2–4 weeks after planting.
+      <li><b>Frost-free (summer crops)</b> (Plan tab): plant so the shoots come up after the late frost date. Shoots usually emerge 2–4 weeks after planting.
           <span class="eg" style="display:block"><b>Example</b>The chance of a frost still to come drops below 20% on
           <span class="live" data-u="frost20"></span> and below 10% on <span class="live" data-u="frost10"></span>. A late frost after
           emergence burns the foliage back and costs yield.</span></li>
-      <li><b>Rain vs evaporation</b>: work out irrigation. A full canopy uses about 0.8 × pan evaporation.
+      <li><b>Rain vs evaporation</b> (tiles and last 60 days, Now tab): work out irrigation. A full canopy uses about 0.8 × pan evaporation.
           <span class="eg" style="display:block"><b>Example (last 30 days)</b>0.8 × <span data-u="e30"></span> = <span class="live" data-u="use30"></span>
           used, minus <span data-u="r30"></span> rain = about <span class="live" data-u="need30"></span> to irrigate
           (≈ <span class="live" data-u="ml30"></span> ML/ha).</span></li>
@@ -526,12 +598,12 @@
        <b>90–130 frost-free days</b> to mature, depending on variety.</p>
     <h3>Which charts to watch</h3>
     <ul>
-      <li><b>Frost-free season</b>: this is the key chart.
+      <li><b>Frost-free (summer crops)</b> (Plan tab): this is the key chart.
           <span class="eg" style="display:block"><b>Example</b>Sow after <span class="live" data-u="spring80"></span> (late spring frost,
           1 year in 5) and you have until about <span class="live" data-u="autumn20"></span> (early autumn frost) in a cautious year,
           <span class="live" data-u="cautiousDays"></span> days, in a normal year <span class="live" data-u="ffdMed"></span>. Choose a variety
           that matures within that, or use transplants to gain a few weeks.</span></li>
-      <li><b>Rain vs evaporation, January–February</b>: flowering, fruit set and sizing; vines wilting on hot afternoons is normal, but
+      <li><b>Rain vs evaporation, January–February</b> (Now tab): flowering, fruit set and sizing; vines wilting on hot afternoons is normal, but
           wilting in the morning means water now.</li>
       <li><b>Heat days</b>: very hot days at flowering can reduce fruit set; well-watered vines cope much better.</li>
       <li><b>Harvest and curing</b>: pick when stems dry and skins harden, before the first autumn frost, then cure in dry, sunny weather.
@@ -550,19 +622,36 @@
           with early inputs. Summer weeds use that stored water:
           <span class="only-chem">control them after rain, usually with a knockdown herbicide.</span>
           <span class="only-bd">control them after rain with cultivation or grazing, best done in a dry spell.</span></li>
-      <li><b>Yield potential table</b>: pick the row you think is likely, then budget nitrogen for that yield. A common rule of thumb is
+      <li><b>Wheat yield, Next season</b> (Plan tab): pick the row you think is likely, then budget nitrogen for that yield. A common rule of thumb is
           about 40 kg N/ha of crop demand per tonne of wheat, before allowing for what the soil supplies.
           <span class="only-chem">Fertiliser makes up the gap.</span>
           <span class="only-bd">Without synthetic fertiliser, plan supply a season ahead: legume phases, green manure, compost or manure.</span>
           <span class="eg" style="display:block"><b>Example</b>Median-year potential is <span class="live" data-u="ypMed"></span>, so about
           <span class="live" data-u="nMed"></span> kg N/ha crop demand.</span></li>
-      <li><b>Flowering window</b>: choose variety and sowing date so flowering lands near <span class="live" data-u="window"></span>.
+      <li><b>Frost and heat, Flowering</b> (Plan tab): choose variety and sowing date so flowering lands near <span class="live" data-u="window"></span>.
           Flowering earlier risks frost; later risks heat and drought.</li>
-      <li><b>Harvest</b>: the <b>Hay and harvest</b> chart shows how often the coming fortnight has been dry in past years, and how often
+      <li><b>Harvest</b>: the <b>Hay and harvest</b> chart (Plan tab) shows how often the coming fortnight has been dry in past years, and how often
           it brought a day of 10 mm or more. The <b>Next 7 days</b> table and the BoM forecast show the coming week. Check harvest
           restrictions with your fire service on hot, windy days.
           <span class="eg" style="display:block"><b>Right now</b>Next fortnight in past years: a 3-day dry spell
           <span class="live" data-u="hay3"></span> of the time, a day of 10 mm+ rain <span class="live" data-u="wet14"></span>.</span></li>
+    </ul>
+  </section>
+
+  <section id="h-sorghum" data-crop="sorghum">
+    <h2 class="crop">🌾 Sorghum</h2>
+    <p>A summer crop: sown <b>September–January</b>, flowering in summer, harvested <b>March–June</b>.</p>
+    <ul>
+      <li><b>Stored soil water</b> decides most dryland sorghum crops. A common guide is to plant into at least 1 m of wet soil, about
+          100 mm of plant-available water on most cropping soils, unless good rain is forecast. The <b>Soil water</b> tiles (Now tab)
+          and chart (Season tab) show how full the root zone is and how that compares with past years.
+          <span class="eg" style="display:block"><b>Right now</b>The root zone here is <span class="live" data-u="soilNow"></span>.</span></li>
+      <li><b>Sowing</b>: when the soil at seed depth is 16°C or more at 8am and rising. Early sowings risk a late frost: the
+          <b>Frost and heat</b> chart (Plan tab) shows how often frost has come after each date.</li>
+      <li><b>Flowering</b>: water stress and heat over about 38°C around flowering cut yield most. Choose the sowing date so
+          flowering misses the hottest, driest part of summer.</li>
+      <li><b>Harvest</b>: the first autumn frost ends the crop's growth. Grain dries slowly in wet weeks; the <b>Hay and harvest</b>
+          chart (Plan tab) and the <b>Next 7 days</b> table (Now tab) help plan it.</li>
     </ul>
   </section>
 
@@ -572,10 +661,10 @@
     <ul>
       <li><b>Drying days</b>: hay needs a run of good drying days between cutting and baling: about 3–4 for pasture hay and 4–6 for
           lucerne, more in cool or humid weather. Silage and baleage need only 1–2 days of wilting.</li>
-      <li><b>Planning</b>: the <b>Hay and harvest</b> chart shows when dry spells become likely. Here a 4-day spell comes in at least
+      <li><b>Planning</b>: the <b>Hay and harvest</b> chart (Plan tab) shows when dry spells become likely. Here a 4-day spell comes in at least
           half of years from <span class="live" data-u="hay50"></span>. Pasture quality falls as it heads to seed, so plan to cut once the
           odds are good enough rather than waiting for the driest weeks; shut up paddocks and book contractors with that in mind.</li>
-      <li><b>Before you cut</b>: the <b>Next 7 days</b> table rates each day for drying and names the longest run of good days. Check
+      <li><b>Before you cut</b>: the <b>Next 7 days</b> table (Now tab) rates each day for drying and names the longest run of good days. Check
           the BoM forecast too. “Your crops right now” shows how many of the last 7 days were good drying days.</li>
       <li><b>Hot days</b> dry hay fast, but lucerne leaves shatter when they're too dry: rake and bale with a little dew on.</li>
       <li><b>Autumn and winter</b> rarely have long dry spells with strong drying, so keep surplus feed as silage, or graze it.</li>
@@ -598,7 +687,7 @@
 
   <section id="h-update">
     <h2>Keeping it up to date</h2>
-    <p>The dashboard uses three public data sets for the square you're looking at:</p>
+    <p>OpenPaddock uses three public data sets for the square you're looking at:</p>
     <ul>
       <li><b>Climate</b> (rain, temperature, evaporation) from <b>SILO</b>, Queensland Government. SILO usually has yesterday's
           data by mid-morning.</li>
@@ -611,13 +700,13 @@
       <li><b>Automatic</b>: once the email address is set, the square you open updates by itself when SILO is due a new
           day: on opening OpenPaddock, coming back to it, or getting signal back. It checks at most every 3 hours and
           stays quiet if it can't connect.</li>
-      <li><b>Update data</b>: needs mobile signal. Downloads the latest climate from SILO, then soil water from the Bureau,
-          straight away. The first time, it asks for an email address, because SILO uses it as a username. It stays on this phone.
+      <li><b>↻ Update data</b> (top of the page): needs signal. Downloads the latest climate from SILO, then soil water from the
+          Bureau, straight away. The first time, it asks for an email address, because SILO uses it as a username. It stays on this phone.
           If soil water can't download, the climate still updates. Use it to update now, or to see why an update fails.</li>
-      <li><b>Load data file</b>: no signal? Download a SILO text file (Data Drill, standard format) on any computer, send it to the
-          phone and load it. A file with just the latest month is fine; it's added to the matching square, or opened as a new
+      <li><b>Load a SILO file</b> (Farm tab): no signal? Download a SILO text file (Data Drill, standard format) on any computer, send it
+          to the phone and load it. A file with just the latest month is fine; it's added to the matching square, or opened as a new
           square. Soil water catches up next time you have signal.</li>
-      <li><b>Save updated copy</b>: saves a new copy of this page with the current square's climate and soil water inside.
+      <li><b>Save a copy</b> (Farm tab): saves a new copy of this page with the current square's climate and soil water inside.
           Useful as a backup, or to share one paddock with your adviser.</li>
       <li>A new square downloads its climate first, then soil water by itself: the last 13 months, then earlier years in the
           background.</li>
@@ -649,7 +738,7 @@
       <li><b>One point on a 5 km grid.</b> SILO estimates the weather from nearby stations. Frost hollows, river flats and slopes can be
           several degrees colder or warmer than these figures.</li>
       <li><b>Record length</b> (<span data-u="nYears"></span> years here) matters: short records make deciles and frost odds approximate.
-          Use Get longer history on the Farm &amp; map tab.</li>
+          Use Get longer history on the Farm tab.</li>
       <li><b>Rules of thumb</b> (crop water use, yield potential, nitrogen) are starting points; your agronomist and your own paddock
           records come first.</li>
     </ul>
@@ -675,9 +764,10 @@
     <p class="note" id="aboutPwa" hidden>This is the web app. It keeps itself on this device and works without signal. When a new
        version is out, it downloads in the background and a <b>Reload</b> button appears at the top. Your saved squares stay.</p>
     <p class="note" id="aboutFile">A new version is a new file. Save it over this one, or next to it. Squares you've downloaded stay on this
-       device and the new version opens them, as long as it's opened in the same browser. Use <b>Save updated copy</b> first if you're unsure.</p>
+       device and the new version opens them, as long as it's opened in the same browser. Use <b>Save a copy</b> on the Farm tab first if you're unsure.</p>
   </section>
 </main>
+<button class="btn primary" id="btnBack" hidden>← Back</button>
 <footer id="footer"></footer>
 
 <dialog id="emailDlg">
@@ -4323,12 +4413,12 @@ return Plotly;
 </script>
 <script>
 "use strict";
-// Snapshot of this page before anything is drawn, used by "Save updated copy".
+// Snapshot of this page before anything is drawn, used by "Save a copy".
 const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 const MARK_A = "@@SILO-" + "DATA-BEGIN@@", MARK_B = "@@SILO-" + "DATA-END@@";
 // Filled in by `openpaddock build`.
 // mode: "file" = single downloadable file (checks GitHub releases); "pwa" = web app (its service worker updates it).
-const APP = { version: "0.3.1", built: "2026-12-09", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
+const APP = { version: "0.5.0", built: "2026-12-10", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
 
 // ---------- assumptions (edit to suit) ----------
 const FROST_T = 2.0, HEAT_T = 32.0, WUE = 20.0, EVAP_LOSS = 110.0, FALLOW_EFF = 0.30;
@@ -4347,7 +4437,7 @@ const CROPS = [
   { id: "garlic", name: "Garlic", icon: "🧄" }, { id: "potato", name: "Potato", icon: "🥔" },
   { id: "pumpkin", name: "Pumpkin", icon: "🎃" }, { id: "wheat", name: "Wheat", icon: "🌾" },
   { id: "barley", name: "Barley", icon: "🌾" }, { id: "canola", name: "Canola", icon: "🌼" },
-  { id: "hay", name: "Hay & pasture", icon: "🌿" },
+  { id: "sorghum", name: "Sorghum", icon: "🌾" }, { id: "hay", name: "Hay & pasture", icon: "🌿" },
 ];
 
 // ---------- palette ----------
@@ -4602,9 +4692,9 @@ function cumChart(id, sm, sd, em, ed, label, curLabel) {
   const x = Array.from({ length: L }, (_, i) => iso(cur.s + i)), none = { width: 0 };
   draw(id, [
     { x, y: q[4], line: none, hoverinfo: "skip", showlegend: false, type: "scatter" },
-    { x, y: q[0], fill: "tonexty", fillcolor: "rgba(37,125,224,0.10)", line: none, name: "Decile 1–9", hoverinfo: "skip", type: "scatter" },
+    { x, y: q[0], fill: "tonexty", fillcolor: "rgba(37,125,224,0.10)", line: none, name: "8 years in 10", hoverinfo: "skip", type: "scatter" },
     { x, y: q[3], line: none, hoverinfo: "skip", showlegend: false, type: "scatter" },
-    { x, y: q[1], fill: "tonexty", fillcolor: "rgba(37,125,224,0.20)", line: none, name: "Decile 3–7", hoverinfo: "skip", type: "scatter" },
+    { x, y: q[1], fill: "tonexty", fillcolor: "rgba(37,125,224,0.20)", line: none, name: "Middle 4 in 10", hoverinfo: "skip", type: "scatter" },
     { x, y: q[2], name: "Median", line: { color: INK2, width: 1.5, dash: "dot" }, hovertemplate: "Median %{y:.0f} mm<extra></extra>", type: "scatter" },
     { x: cur.cs.map((_, i) => iso(cur.s + i)), y: cur.cs, name: curLabel, line: { color: BLUE, width: 2.5 },
       hovertemplate: `${curLabel} %{y:.0f} mm<extra></extra>`, type: "scatter" },
@@ -4616,14 +4706,17 @@ function cumChart(id, sm, sd, em, ed, label, curLabel) {
 // =================== RENDER DASHBOARD ===================
 function render() {
   D = buildDense();
-  document.querySelectorAll("#tabDash > section").forEach(s => { s.hidden = false; });
+  document.querySelectorAll(".dash > section").forEach(s => { s.hidden = false; });
+  document.querySelectorAll("[data-nodata]").forEach(e => { e.hidden = true; });
   const U = {}, mm = v => `${Math.round(v)} mm`, dShort = n => fmt(n, { day: "numeric", month: "short" });
   const [FY] = ymd(D.first), [CY, CM] = ymd(D.last), last = D.last;
   const loc = `${META.lat}, ${META.lon}${META.elev ? " · " + META.elev + " m" : ""}`;
   const histYears = []; for (let y = FY; y < CY; y++) if (dn(y, 1, 1) >= D.first && dn(y, 12, 31) <= last) histYears.push(y);
   document.title = `OpenPaddock · ${sqName(ACTIVE)}`;
+  // A square with no name yet is called by its coordinates, so don't repeat them.
+  const named = !/^Square -?\d/.test(sqName(ACTIVE));
   document.getElementById("subtitle").innerHTML =
-    `<b>${esc(sqName(ACTIVE))}</b> · ${loc}<br>SILO data to <b>${fmt(last, { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}</b>` +
+    `<b>${esc(sqName(ACTIVE))}</b>${named ? " · " + loc : META.elev ? " · " + META.elev + " m" : ""}<br>SILO data to <b>${fmt(last, { weekday: "short", day: "2-digit", month: "short", year: "numeric" })}</b>` +
     ` · history ${histYears[0] ?? "–"}–${histYears[histYears.length - 1] ?? "–"} (${histYears.length} yrs)`;
 
   // rainfall vs history
@@ -4666,9 +4759,10 @@ function render() {
   const fallowSoFar = last >= fs ? sum("rain", fs, Math.min(last, dn(target, 3, 31))) : 0;
   const gsrHist = []; for (let y = FY; y < curGs; y++)
     if (dn(y, 4, 1) >= D.first && dn(y, 10, 31) <= last) gsrHist.push(sum("rain", dn(y, 4, 1), dn(y, 10, 31)));
-  document.getElementById("outlookTitle").textContent = `Next season (${target}): what yield could the water support?`;
+  document.getElementById("outlookTitle").textContent = `Next season (${target})`;
   document.getElementById("outlookQ").innerHTML =
-    `Fallow rain so far: <b>${fallowSoFar.toFixed(0)} mm</b> (about ${(FALLOW_EFF * fallowSoFar).toFixed(0)} mm stored). Wheat potential if Apr–Oct ${target} rain is:`;
+    `Fallow rain for ${target} so far: <b>${fallowSoFar.toFixed(0)} mm</b>, of which about ${(FALLOW_EFF * fallowSoFar).toFixed(0)} mm is stored in the soil. ` +
+    `Wheat yield potential if Apr–Oct ${target} rain is:`;
   document.getElementById("outlookRows").innerHTML = gsrHist.length >= 3 ? [["Dry year (decile 2)", 0.2], ["Median year", 0.5], ["Wet year (decile 8)", 0.8]].map(([l, q]) => {
     const g = quantile(gsrHist, q), y = Math.max(0, (g + FALLOW_EFF * fallowSoFar - EVAP_LOSS) * WUE / 1000);
     return `<tr><td>${l}</td><td>${g.toFixed(0)} mm</td><td><b>${y.toFixed(1)} t/ha</b></td></tr>`;
@@ -4701,7 +4795,7 @@ function render() {
       `Lowest combined risk around <b>${U.window}</b> (~${Math.max(fa[bi], hb[bi]).toFixed(0)}% of years).`;
     draw("cFH", [
       { x: xs, y: fa, name: `Frost (≤${FROST_T}°C) still to come`, line: { color: BLUE, width: 2.5 }, hovertemplate: "Frost later: %{y:.0f}% of years<extra></extra>", type: "scatter" },
-      { x: xs, y: hb, name: `Heat (≥${HEAT_T}°C) already hit`, line: { color: ORANGE, width: 2.5 }, hovertemplate: "Heat by now: %{y:.0f}% of years<extra></extra>", type: "scatter" },
+      { x: xs, y: hb, name: `Hot day (≥${HEAT_T}°C) already`, line: { color: ORANGE, width: 2.5 }, hovertemplate: "Heat by now: %{y:.0f}% of years<extra></extra>", type: "scatter" },
     ], layout({ yaxis: { title: yt("% of years"), range: [0, 102] }, xaxis: { tickformat: "%d %b" }, slider: true }));
   } else { document.getElementById("windowText").textContent = ""; empty("cFH", "Needs at least 3 complete years of data."); }
   document.getElementById("fhNote").textContent =
@@ -4811,7 +4905,7 @@ function render() {
     return v.length ? median(v) : null;
   });
   const thisM = []; for (let i = 0; i < 12 && dn(CY, i + 1, 1) <= last; i++) thisM.push(sum("rain", dn(CY, i + 1, 1), dn(CY, i + 2, 1) - 1));
-  document.getElementById("monthTitle").textContent = `Monthly rain ${CY} vs median`;
+  document.getElementById("monthTitle").textContent = `Blue bars: each month of ${CY}. Grey bars: a normal month (the median of past years).`;
   draw("cMonth", [
     { type: "bar", x: MN, y: medM, name: "Median", marker: { color: MED_BAR, cornerradius: 3 }, hovertemplate: "Median %{y:.0f} mm<extra></extra>" },
     { type: "bar", x: MN.slice(0, thisM.length), y: thisM, name: String(CY), marker: { color: BLUE, cornerradius: 3 }, hovertemplate: `${CY} %{y:.0f} mm<extra></extra>` },
@@ -4899,6 +4993,26 @@ function cropNotes(id, name, c, bd) {
       n.push(season || dry, "Few good drying days at this time of year: silage or baleage is the safer way to keep surplus feed." +
         (U.hay50 ? ` A 4-day dry spell comes in at least half of years from ${U.hay50}.` : ""));
     }
+  } else if (id === "sorghum") {   // summer crop: sown Sep–Jan, harvested Mar–Jun
+    const rz = rootNow();
+    const soilLine = rz ? `Root-zone soil water <b>${Math.round(rz.v)}% full</b>` + (rz.r === null ? "." : `, ${soilWords(rz.r)}.`) : "";
+    const store = "Plant into at least 1 m of wet soil, about 100 mm of plant-available water on most cropping soils, unless good rain is forecast.";
+    if (m >= 9 || m === 1) {
+      stage = m <= 10 ? "Sowing" : "Sowing & early growth";
+      n.push(soilLine, store, "Sow when the soil at seed depth is 16°C or more at 8am and rising.", m <= 10 ? frostLine : "",
+        m >= 12 || m === 1 ? heat : "");
+    } else if (m <= 3) {
+      stage = "Growing & flowering";
+      n.push(soilLine, heat, "Water stress and heat over about 38°C around flowering cut yield most.", dry);
+    } else if (m <= 6) {
+      stage = "Harvest";
+      n.push(`First autumn frost: median ${U.autumnMed}, 1 year in 5 before ${U.autumn20}. Frost ends the crop's growth.`,
+        wetWeek ? `${c.r7} rain this week: grain dries slowly, check the forecast.` : `Dry week (${c.r7}): good harvest weather.`, spell, fcLine);
+    } else {
+      stage = "Fallow & planning";
+      n.push(soilLine, store, bd ? "Control winter weeds by cultivation or grazing to save stored water. " + dry
+                                 : "Control winter weeds to save stored water.");
+    }
   } else { // wheat, barley, canola
     if (m >= 11) { stage = "Harvest"; n.push(wetWeek ? `${c.r7} rain this week — check the forecast before harvesting.` : `Dry week (${c.r7}) — good harvest weather; check the forecast.`,
       spell, fcLine, c.ht30 ? `${heat} On hot, windy days check harvest restrictions with your fire service.` : "",
@@ -4912,15 +5026,21 @@ function cropNotes(id, name, c, bd) {
   }
   return { stage, bullets: n.filter(Boolean) };
 }
+// The Guide section for a crop: the one whose data-crop lists it (wheat, barley and canola share one).
+const cropGuide = id => { const s = document.querySelector(`#tabHelp section[data-crop~="${id}"]`); return s ? s.id : null; };
 function renderCropNotes() {
   if (!D) return;   // no data yet (first run)
   const { crops: sel, bd } = farmOf(), box = document.getElementById("cropsNow");
   document.getElementById("cropsNowQ").innerHTML = sel.length
-    ? `For ${esc(sqName(ACTIVE))}, matched to ${fmt(D.last, { month: "long" })} and the latest data${bd ? " · biodynamic / no synthetic chemicals" : ""}.`
-    : `Pick the crops grown in ${esc(sqName(ACTIVE))} on the <b>Farm &amp; map</b> tab to see notes for them here.`;
+    ? `For ${esc(sqName(ACTIVE))}, matched to ${fmt(D.last, { month: "long" })} and the latest data` +
+      (bd ? ` · <a href="#h-bd">biodynamic / no synthetic chemicals</a>` : "") + "."
+    : `Pick the crops grown in ${esc(sqName(ACTIVE))} on the <b>Farm</b> tab to see notes for them here.`;
   box.innerHTML = sel.length ? CROPS.filter(c => sel.includes(c.id)).map(c => {
-    const r = cropNotes(c.id, c.name, CTX, bd);
-    return `<div class="cn"><h3>${c.icon} ${c.name} <span class="chip">${r.stage}</span></h3><ul>${r.bullets.map(b => `<li>${b}</li>`).join("")}</ul></div>`;
+    const r = cropNotes(c.id, c.name, CTX, bd), g = cropGuide(c.id);
+    const help = g ? ` <a class="help" href="#${g}" aria-label="Guide: ${esc(c.name)}">?</a>` : "";
+    const more = g ? `<a class="more" href="#${g}">Which charts to watch, and why →</a>` : "";
+    return `<div class="cn"><h3>${c.icon} ${c.name} <span class="chip">${r.stage}</span>${help}</h3>` +
+      `<ul>${r.bullets.map(b => `<li>${b}</li>`).join("")}</ul>${more}</div>`;
   }).join("") : `<button class="btn" onclick="showTab('tabFarm')">Choose crops for this square</button>`;
 }
 
@@ -5082,6 +5202,12 @@ function soilWords(r) {
   return r < 0.1 ? "very dry for the time of year" : r < 0.3 ? "drier than usual" : r <= 0.7 ? "about usual for the time of year"
     : r <= 0.9 ? "wetter than usual" : "very wet for the time of year";
 }
+// Root-zone soil water now: { v: % full, last: day, r: share of past years drier on this date (null if too few) }, or null.
+function rootNow() {
+  const last = soilLast(SOIL); if (last === null) return null;
+  const v = SOIL.get(last)[0], past = soilPast(0, last);
+  return { v, last, r: past.length >= 10 ? past.filter(h => h < v).length / past.length : null };
+}
 let SOIL_VIEW = 0;
 function renderSoil() {
   if (!D) return;
@@ -5117,9 +5243,9 @@ function renderSoil() {
   const none = { width: 0 }, yMax = Math.max(100, ...cur.filter(v => v !== null));
   draw("cSoil", [
     { x: days, y: q[4], line: none, hoverinfo: "skip", showlegend: false, type: "scatter" },
-    { x: days, y: q[0], fill: "tonexty", fillcolor: "rgba(37,125,224,0.10)", line: none, name: "Past years: 1 in 10 to 9 in 10", hoverinfo: "skip", type: "scatter" },
+    { x: days, y: q[0], fill: "tonexty", fillcolor: "rgba(37,125,224,0.10)", line: none, name: "8 years in 10", hoverinfo: "skip", type: "scatter" },
     { x: days, y: q[3], line: none, hoverinfo: "skip", showlegend: false, type: "scatter" },
-    { x: days, y: q[1], fill: "tonexty", fillcolor: "rgba(37,125,224,0.20)", line: none, name: "Middle 40%", hoverinfo: "skip", type: "scatter" },
+    { x: days, y: q[1], fill: "tonexty", fillcolor: "rgba(37,125,224,0.20)", line: none, name: "Middle 4 in 10", hoverinfo: "skip", type: "scatter" },
     { x: days, y: q[2], name: "Median", line: { color: INK2, width: 1.5, dash: "dot" }, hovertemplate: "Median %{y:.0f}%<extra></extra>", type: "scatter" },
     { x: days, y: cur, name: "This year", line: { color: BLUE, width: 2.5 }, hovertemplate: "%{y:.0f}% full<extra></extra>", type: "scatter" },
   ], layout({ yaxis: { title: yt("% full"), range: [0, yMax] }, xaxis: { tickangle: 0 }, slider: true }));
@@ -5214,7 +5340,7 @@ async function renderCompare() {
   const lasts = new Set(S.map(g => g.st.last)), missing = got.filter(g => !g.st).map(g => esc(g.s.name));
   document.getElementById("cmpNote").innerHTML = [
     longOk ? `Typical-year rows use the same years for every square: ${y0}–${y1} (${y1 - y0 + 1} years). Rain is the median; frost and heat days are averages.`
-           : "The squares share fewer than 3 whole years of data, so long-term rows are left out. Use Get longer history on the Farm &amp; map tab.",
+           : "The squares share fewer than 3 whole years of data, so long-term rows are left out. Use Get longer history above.",
     lasts.size > 1 ? "<b>The squares have data to different days</b>: update them all for a fair comparison of recent rain." : "",
     missing.length ? `No data saved yet for ${missing.join(", ")}.` : "",
   ].filter(Boolean).join(" ");
@@ -5244,7 +5370,11 @@ function renderFarmSettings() {
   bf.hidden = farmSquares(farm).length < 2 || farmSquares(farm).length === squares().length;
   bf.textContent = `Use these for all squares on ${farm}`;
   applyGuideFilter();
+  // Frost and heat: until a choice is made, show the frost-free season when every crop here is a frost-tender summer crop.
+  if (!pref.get("pane", {}).segFrost)
+    pickPane(document.getElementById("segFrost"), sel.length && sel.every(id => SUMMER_CROPS.includes(id)) ? "paneFF" : "paneFH");
 }
+const SUMMER_CROPS = ["potato", "pumpkin", "sorghum"];
 let SHOW_ALL = false;
 function applyGuideFilter() {
   const sel = farmOf().crops, filter = sel.length && !SHOW_ALL;
@@ -5252,7 +5382,7 @@ function applyGuideFilter() {
     el.hidden = filter && !el.dataset.crop.split(" ").some(c => sel.includes(c));
   });
   const f = document.getElementById("guideFilter");
-  f.innerHTML = !sel.length ? "Tip: pick the crops for this square on the Farm &amp; map tab and this guide will show just those."
+  f.innerHTML = !sel.length ? "Tip: pick the crops for this square on the Farm tab and this Guide will show just those."
     : SHOW_ALL ? `Showing all crops. <button class="btn small" id="gfBtn">Show only this square's crops</button>`
     : `Showing the crops for ${ACTIVE ? esc(sqName(ACTIVE)) : "this square"} only. <button class="btn small" id="gfBtn">Show all crops</button>`;
   const b = document.getElementById("gfBtn"); if (b) b.onclick = () => { SHOW_ALL = !SHOW_ALL; applyGuideFilter(); };
@@ -5429,7 +5559,7 @@ const busy = on => ["btnRefresh", "btnOpenSel", "btnHistory", "btnUpdFarm"].forE
 
 async function openSquare(lat, lon) {
   const k = keyOf(lat, lon);
-  if (k === ACTIVE) { showTab("tabDash"); return; }
+  if (k === ACTIVE) { showTab("tabNow"); return; }
   const cached = await DB.get(k);
   if (cached) {
     const p = parseCompact(cached.data);
@@ -5452,7 +5582,7 @@ async function openSquare(lat, lon) {
     busy(false);
   }
   MAP.sel = null; document.getElementById("selBox").hidden = true;
-  showTab("tabDash");
+  showTab("tabNow");
 }
 
 // Automatic update: SILO adds each day's climate once (rain to 9am, so the newest day is yesterday).
@@ -5485,13 +5615,13 @@ async function refreshFromSilo(auto = false) {
     ensureForecast(true);
     const gain = D.last - prev;
     if (auto) { if (gain > 0 || !saved) setStatus(`Climate updated automatically: now to ${fmtShort(D.last)}.` +
-        (saved ? "" : " Couldn't save on this phone — use “Save updated copy”."), saved ? "ok" : "warn"); }
+        (saved ? "" : " Couldn't save on this phone — use “Save a copy” on the Farm tab."), saved ? "ok" : "warn"); }
     else setStatus((gain > 0 ? `Climate: added ${gain} new day${gain === 1 ? "" : "s"} — now to ${fmtShort(D.last)}.` : `Climate already up to date (to ${fmtShort(D.last)}). Recent days re-checked.`) +
-      (saved ? " Saved on this phone." : " Couldn't save on this phone — use “Save updated copy”.") + " Soil water is updating on its tiles.", "ok");
+      (saved ? " Saved on this phone." : " Couldn't save on this phone — use “Save a copy” on the Farm tab.") + " Soil water is updating on its tiles.", "ok");
   } catch (e) {
     if (e.message !== "cancelled") { ensureSoil(true); ensureForecast(true); }   // different servers: try them anyway
     if (auto) console.warn("auto climate update", e);   // quiet: the Update data button reports failures
-    else setStatus(e.message === "cancelled" ? "Update cancelled." : "Climate update failed: " + e.message + " — you can also load a SILO file with Load data file.", "warn");
+    else setStatus(e.message === "cancelled" ? "Update cancelled." : "Climate update failed: " + e.message + " — with no signal, use Load a SILO file on the Farm tab.", "warn");
   }
   busy(false);
 }
@@ -5596,20 +5726,74 @@ function saveCopy() {
 }
 
 // =================== TABS & WIRING ===================
+// Five tabs: Now, Season and Plan hold the charts; Farm the map and squares; Guide the notes. The last tab used is remembered.
+const TABS = [...document.querySelectorAll("#segTabs button")].map(b => b.dataset.t);
+const GUIDE = { from: null, y: 0 };   // the tab (and scroll spot) a "?" link left from, for the Back button
+const curTab = () => TABS.find(id => !document.getElementById(id).hidden) || TABS[0];
+// Charts drawn while their tab or pane was hidden have the wrong width: fit them once they're on screen.
+const fitCharts = el => el.querySelectorAll(".js-plotly-plot").forEach(g => { if (g.offsetParent) Plotly.Plots.resize(g); });
 function showTab(t) {
+  if (!TABS.includes(t)) t = TABS[0];
   document.querySelectorAll("#segTabs button").forEach(x => x.classList.toggle("on", x.dataset.t === t));
-  for (const id of ["tabDash", "tabFarm", "tabHelp"]) document.getElementById(id).hidden = id !== t;
-  if (t === "tabDash") document.querySelectorAll("#tabDash .js-plotly-plot").forEach(g => { if (g.offsetParent) Plotly.Plots.resize(g); });
+  for (const id of TABS) document.getElementById(id).hidden = id !== t;
+  fitCharts(document.getElementById(t));
   if (t === "tabFarm") { if (!MAP.ready || MAP.dirty) refreshMap(); else MAP.lf.invalidateSize(); }
+  if (t !== "tabHelp") GUIDE.from = null;
+  document.getElementById("btnBack").hidden = !GUIDE.from;
+  pref.set("tab", t);
   window.scrollTo({ top: Math.min(window.scrollY, document.querySelector("header").offsetHeight) });
 }
 window.showTab = showTab;
 document.querySelectorAll("#segTabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.t)));
-document.querySelectorAll("#segRain button").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll("#segRain button").forEach(x => x.classList.toggle("on", x === b));
-  document.querySelectorAll("#segRain ~ .pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.p));
-  const g = document.getElementById(b.dataset.p); if (g.classList.contains("js-plotly-plot")) Plotly.Plots.resize(g);
-}));
+
+// Buttons inside a panel (class "seg sub") pick one of its panes; text marked data-show="paneId ..." goes with them.
+// The choice is remembered for each set of buttons.
+function pickPane(seg, id) {
+  if (!seg.querySelector(`button[data-p="${id}"]`)) return;
+  const box = seg.closest("section");
+  seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.p === id));
+  box.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === id));
+  box.querySelectorAll("[data-show]").forEach(e => { e.hidden = !e.dataset.show.split(" ").includes(id); });
+  fitCharts(box);
+}
+document.querySelectorAll(".seg.sub").forEach(seg => {
+  const saved = pref.get("pane", {})[seg.id];
+  if (saved) pickPane(seg, saved);
+  seg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    pickPane(seg, b.dataset.p);
+    const all = pref.get("pane", {}); all[seg.id] = b.dataset.p; pref.set("pane", all);
+  }));
+});
+
+// Guide: each section opens and closes from its heading. A "?" link anywhere opens the Guide at the right place,
+// and a Back button returns to the tab (and spot) it came from.
+const guideSections = () => document.querySelectorAll("#tabHelp > section[id]");
+guideSections().forEach(s => s.querySelector("h2").addEventListener("click", () => s.classList.toggle("open")));
+document.getElementById("btnGuideAll").addEventListener("click", e => {
+  const open = [...guideSections()].some(s => !s.hidden && !s.classList.contains("open"));
+  guideSections().forEach(s => s.classList.toggle("open", open));
+  e.target.textContent = open ? "Close all" : "Open all";
+});
+function openGuide(id) {
+  const el = document.getElementById(id); if (!el) return;
+  if (curTab() !== "tabHelp") { GUIDE.from = curTab(); GUIDE.y = window.scrollY; }
+  const keep = GUIDE.from;
+  showTab("tabHelp"); GUIDE.from = keep;
+  const back = document.getElementById("btnBack");
+  back.hidden = !keep;
+  if (keep) back.textContent = "← Back to " + document.querySelector(`#segTabs button[data-t="${keep}"]`).textContent;
+  const sec = el.closest("#tabHelp > section"); if (sec) { sec.hidden = false; sec.classList.add("open"); }
+  if (el.closest("[data-crop]")) el.closest("[data-crop]").hidden = false;   // a crop note asked for directly shows even if filtered
+  el.scrollIntoView({ block: "start" });
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#h-"]'); if (!a) return;
+  e.preventDefault(); openGuide(a.getAttribute("href").slice(1));
+});
+document.getElementById("btnBack").addEventListener("click", () => {
+  const t = GUIDE.from, y = GUIDE.y; GUIDE.from = null;
+  showTab(t); window.scrollTo({ top: y });
+});
 document.getElementById("btnRefresh").addEventListener("click", () => refreshFromSilo());
 document.getElementById("btnHistory").addEventListener("click", getLongerHistory);
 document.getElementById("btnFile").addEventListener("click", () => document.getElementById("fileInput").click());
@@ -5645,8 +5829,9 @@ function showNoData() {
     `<b>${esc(sqName(ACTIVE))}</b> · ${META.lat}, ${META.lon}<br>No climate data on this device yet.`;
   document.getElementById("tiles").innerHTML = `<div class="tile" style="grid-column:1/-1"><b>Welcome to OpenPaddock.</b>
     <div class="ts" style="margin-top:4px">Tap <b>Update data</b> to download ${HISTORY_START_YEAR}–today for this square (needs signal,
-    about 20 seconds). Or pick your own square on the <b>Farm &amp; map</b> tab.</div></div>`;
-  document.querySelectorAll("#tabDash > section").forEach(s => { s.hidden = true; });
+    about 20 seconds). Or pick your own square on the <b>Farm</b> tab.</div></div>`;
+  document.querySelectorAll(".dash > section").forEach(s => { s.hidden = true; });
+  document.querySelectorAll("[data-nodata]").forEach(e => { e.hidden = false; });
   document.getElementById("historyRow").hidden = true;
   renderSquares();
 }
@@ -5768,6 +5953,7 @@ if (APP.mode === "pwa") {
     activate(key, cached ? cached.meta : EMBED.meta, rows, start.soil);
     if (cached && key === EMBED_KEY && EMBED.rows.size && D.last > Math.max(...EMBED.rows.keys())) setStatus(`Showing data saved on this phone (to ${fmtShort(D.last)}).`);
   }
+  if (D) showTab(pref.get("tab", "tabNow"));   // reopen the tab used last (a first run stays on Now)
   showUpdate();
   checkForUpdate(false);
 })();
