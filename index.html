@@ -43,6 +43,18 @@
   section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 8px 6px; margin:0 0 12px; }
   h2 { font-size:16px; margin:0 6px 2px; }
   .q { font-size:13px; color:var(--ink2); margin:0 6px 6px; }
+  /* panels that open and close from their heading (state kept per panel) */
+  details.fold > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+                           gap:8px; padding-right:6px; }
+  details.fold > summary::-webkit-details-marker { display:none; }
+  details.fold > summary::after { content:"▾"; color:var(--ink2); }
+  details.fold[open] > summary::after { content:"▴"; }
+  details.fold > summary h2 { margin-bottom:2px; }
+  details.fold:not([open]) > summary h2 { margin-bottom:4px; }
+  details.fold > summary .peek { font-size:13px; color:var(--ink2); font-weight:400; }
+  details.fold[open] > summary .peek { display:none; }
+  #glance .tiles { margin:4px 6px 6px; }
+  #glance .tile { background:#fafafa; }
   .note { font-size:12px; color:var(--ink2); margin:4px 6px 6px; }
   .seg { display:flex; gap:4px; margin:6px 6px 4px; background:#f0f0f0; border-radius:10px; padding:3px; }
   .seg button { flex:1; border:0; background:transparent; padding:9px 4px; border-radius:8px;
@@ -178,13 +190,21 @@
 
 <!-- ======================= NOW: this week ======================= -->
 <main id="tabNow" class="dash">
-  <div class="tiles" id="tiles"></div>
+  <section id="glance"><details class="fold" data-fold="glance" open>
+    <summary><div><h2>Rain, temperature and soil water <a class="help" href="#h-c-tiles" aria-label="Guide: rain, temperature and soil water">?</a></h2>
+      <div class="peek q" id="glancePeek"></div></div></summary>
+    <p class="q">The last week and month at this location, from SILO's daily data. Each box gives the figure and, underneath,
+       what it's measured against: evaporation, the median for this date, or other years. The rain totals for the fallow and
+       growing season carry a decile: 1 is among the driest years on record, 10 among the wettest.</p>
+    <div class="tiles" id="tiles"></div>
+  </details></section>
 
-  <section>
-    <h2>Your crops right now <a class="help" href="#h-c-crops" aria-label="Guide: your crops right now">?</a></h2>
+  <section><details class="fold" data-fold="crops" open>
+    <summary><div><h2>Your crops right now <a class="help" href="#h-c-crops" aria-label="Guide: your crops right now">?</a></h2>
+      <div class="peek q" id="cropsPeek"></div></div></summary>
     <p class="q" id="cropsNowQ"></p>
     <div class="crops-now" id="cropsNow"></div>
-  </section>
+  </details></section>
 
   <section id="fcBox">
     <h2>Next 7 days: drying weather <a class="help" href="#h-c-fc" aria-label="Guide: next 7 days">?</a></h2>
@@ -386,7 +406,7 @@
        Apart from the 7-day drying forecast, it is <b>history, not a forecast</b>: check the BoM forecast and warnings for the
        next few days.</p>
     <ul>
-      <li><b>Now</b>: this week. Summary tiles, notes for your crops, the 7-day drying forecast and the last 60 days.</li>
+      <li><b>Now</b>: this week. Rain, temperature and soil water at a glance, notes for your crops, the 7-day drying forecast and the last 60 days.</li>
       <li><b>Season</b>: how this season is going. Rain against past years, and soil water.</li>
       <li><b>Plan</b>: timing and yield. Dry spells for hay and harvest, frost and heat, and the wheat yield the rain could support.</li>
       <li><b>Farm</b>: pick locations on the map, choose crops, compare locations, and save or load a copy.</li>
@@ -438,18 +458,33 @@
 
   <section id="h-now">
     <h2>Now tab: this week</h2>
-    <h3 id="h-c-tiles">Summary tiles</h3>
-    <p>A quick check of the last week and month. Compare <b>rain, last 30 days</b> with the evaporation under it: if evaporation is much
-       bigger, the soil is drying out. The soil water tiles are explained under <a href="#h-soil">Soil water</a>.</p>
+    <p>The panels on the Now tab open and close from their heading. Close the ones you don't need, and the app remembers this
+       on this device. A closed panel still shows a one-line summary.</p>
+    <h3 id="h-c-tiles">Rain, temperature and soil water</h3>
+    <p>A quick check of the last week and month, from SILO's daily data for this location:</p>
+    <ul>
+      <li><b>Rain, last 7 days</b>: rain to 9am on the newest SILO day, usually yesterday or the day before.</li>
+      <li><b>Rain, last 30 days</b>: shown against evaporation over the same 30 days. If evaporation is much bigger, the soil is drying out.</li>
+      <li><b>Fallow rain since 1 Nov</b>: the summer fallow total so far, with the median for this date and its decile
+          (1 = among the driest years on record, 10 = among the wettest). See <a href="#h-basics">Deciles</a>.</li>
+      <li><b>Growing season</b>: April to October rain so far, with its median and decile.</li>
+      <li><b>Frost days</b> and <b>heat days</b>, last 30: days with a screen minimum of 2°C or below, or a maximum of 32°C or above.</li>
+      <li><b>Root-zone</b> and <b>topsoil water</b>: how full the soil is, and how that compares with other years on this date.
+          See <a href="#h-soil">Soil water</a>.</li>
+    </ul>
     <div class="eg"><b>Right now</b>Last 30 days: <span class="live" data-u="r30"></span> rain vs <span class="live" data-u="e30"></span>
        evaporation, so a full crop would have needed about <span class="live" data-u="need30"></span> on top of the rain.</div>
     <h3 id="h-c-crops">Your crops right now</h3>
     <p>Short notes for the crops you ticked for this location on the Farm tab, matched to the time of year and the latest data.
        Switch locations and the notes switch with them. Each crop has its own section further down this Guide.</p>
     <h3 id="h-c-fc">Next 7 days: drying weather</h3>
-    <p>The one forecast on the page, from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, a free
-       service that blends the major weather models (CC BY 4.0). It needs signal, downloads by itself, and the last download is kept
-       for a day so you can still see it in the paddock. Each day is rated for cutting, curing and harvest:</p>
+    <p>The one forecast on the page. It's the 9 km global model of <a href="https://www.ecmwf.int/" target="_blank" rel="noopener">ECMWF</a>,
+       the European Centre for Medium-Range Weather Forecasts, widely regarded as the most accurate global forecast. ECMWF releases it
+       as open data (CC BY 4.0), and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, a free service,
+       cuts it down to your 5 km cell so a phone can download it. The <b>rain chance</b> comes from Open-Meteo's ensembles: many runs
+       of the ECMWF, US and German models, counting how many bring rain. If ECMWF's forecast can't be had, the app takes Open-Meteo's
+       own blend of models and says so under the table. It needs signal, downloads by itself, and the last download is kept for a day
+       so you can still see it in the paddock. Each day is rated for cutting, curing and harvest:</p>
     <ul>
       <li><b>Good</b>: under 1 mm of rain and a rain chance of 20% or less, with strong drying: the humidity drops to 50% or less and
           evaporation (FAO reference) is at least 3 mm.</li>
@@ -704,7 +739,7 @@
           data by mid-morning.</li>
       <li><b>Soil water</b> from the Bureau of Meteorology's <b>AWRA-L</b> model (Australian Water Outlook). It usually has one
           day more than SILO.</li>
-      <li><b>Forecast</b> for the next 7 days from <b>Open-Meteo</b>. It downloads by itself whenever you have signal and is at most
+      <li><b>Forecast</b> for the next 7 days: <b>ECMWF</b>'s 9 km model, via <b>Open-Meteo</b>. It downloads by itself whenever you have signal and is at most
           3 hours old; it isn't saved with the location's data.</li>
     </ul>
     <ul>
@@ -4464,7 +4499,7 @@ const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 const MARK_A = "@@SILO-" + "DATA-BEGIN@@", MARK_B = "@@SILO-" + "DATA-END@@";
 // Filled in by `openpaddock build`.
 // mode: "file" = single downloadable file (checks GitHub releases); "pwa" = web app (its service worker updates it).
-const APP = { version: "0.6.0", built: "2026-12-10", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
+const APP = { version: "0.7.0", built: "2026-12-11", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
 
 // ---------- assumptions (edit to suit) ----------
 const FROST_T = 2.0, HEAT_T = 32.0, WUE = 20.0, EVAP_LOSS = 110.0, FALLOW_EFF = 0.30;
@@ -4784,6 +4819,8 @@ function render() {
     tile("Frost days, last 30", fr30, `min ≤ ${FROST_T}°C`),
     tile("Heat days, last 30", ht30, `max ≥ ${HEAT_T}°C`),
   ].join("") + `<div class="tile" id="tSoil0"></div><div class="tile" id="tSoil1"></div>`;   // filled by renderSoil
+  document.getElementById("glancePeek").textContent =
+    `Rain ${r7.toFixed(0)} mm last 7 days, ${r30.toFixed(0)} mm last 30 · ${fr30} frost, ${ht30} heat days`;
 
   // yield potential by year
   const yp = [];
@@ -4979,7 +5016,7 @@ function render() {
   document.getElementById("footer").innerHTML =
     "Data: SILO Data Drill (BoM-only dataset), CC BY 4.0 — longpaddock.qld.gov.au/silo. Derived statistics computed from it. " +
     "Soil water: Australian Water Outlook (AWRA-L), Bureau of Meteorology, CC BY 4.0 — awo.bom.gov.au, served by NCI. " +
-    "Forecast: weather data by Open-Meteo.com, CC BY 4.0 — open-meteo.com (7-day drying table only). " +
+    "Forecast: ECMWF open data, CC BY 4.0 — ecmwf.int; weather data by Open-Meteo.com, CC BY 4.0 — open-meteo.com (7-day drying table only). " +
     "Everything else is historical climate, not a forecast — check the BoM forecast and warnings before spraying or harvesting. " +
     `Record ${histYears.length} years, so deciles are approximate.` +
     (D.missing ? ` <b>${D.missing} days are missing</b> (from ${fmtShort(D.gapFrom)}) and count as zero rain.` : "");
@@ -5088,12 +5125,16 @@ function renderCropNotes() {
     return `<div class="cn"><h3>${c.icon} ${c.name} <span class="chip">${r.stage}</span>${help}</h3>` +
       `<ul>${r.bullets.map(b => `<li>${b}</li>`).join("")}</ul>${more}</div>`;
   }).join("") : `<button class="btn" onclick="showTab('tabFarm')">Choose crops for this location</button>`;
+  // one line to show when the panel is closed
+  document.getElementById("cropsPeek").textContent = sel.length
+    ? CROPS.filter(c => sel.includes(c.id)).map(c => `${c.name}: ${cropNotes(c.id, c.name, CTX, bd).stage.toLowerCase()}`).join(" · ")
+    : "No crops chosen for this location yet.";
 }
 
 // =================== FORECAST (Open-Meteo) ===================
 // A live 7-day forecast, rated for drying. It is never added to the square's data or saved copies; the last download for each
 // square is kept on the phone for FC_KEEP so it still shows without signal, and re-downloaded when older than FC_FRESH.
-const FC_URL = "https://api.open-meteo.com/v1/forecast", FC_FRESH = 3 * 3600e3, FC_KEEP = 24 * 3600e3;
+const FC_URL = "https://api.open-meteo.com/v1/forecast", FC_MODEL = "ecmwf_ifs", FC_FRESH = 3 * 3600e3, FC_KEEP = 24 * 3600e3;
 const FC_VARS = { tmax: "temperature_2m_max", tmin: "temperature_2m_min", rain: "precipitation_sum", pop: "precipitation_probability_max",
                   rh: "relative_humidity_2m_min", wind: "wind_speed_10m_max", et0: "et0_fao_evapotranspiration" };
 // Good: dry (under 1 mm, rain chance 20% or less) with strong drying (lowest humidity 50% or less, evapotranspiration 3 mm+).
@@ -5137,15 +5178,23 @@ async function ensureForecast(force) {
   if (fresh || FC_STATE.busy || !navigator.onLine) { renderForecast(); return; }
   FC_STATE.busy = true; FC_STATE.err = ""; renderForecast();
   try {
-    const res = await fetch(FC_URL + "?" + new URLSearchParams({ latitude: lat, longitude: lon, daily: Object.values(FC_VARS).join(","),
-      timezone: "auto", forecast_days: 7, wind_speed_unit: "kmh" }), { cache: "no-store" });
-    if (!res.ok) throw new Error(`the forecast server replied ${res.status}`);
-    const d = (await res.json()).daily;
-    if (!d || !Array.isArray(d.time)) throw new Error("the forecast server sent no daily forecast");
     const num = v => typeof v === "number" && isFinite(v) ? v : null;
-    const fc = { at: Date.now(), days: d.time.map((t, i) => {
-      const o = { t }; for (const [k, v] of Object.entries(FC_VARS)) o[k] = num((d[v] || [])[i]); return o;
-    }) };
+    // ECMWF's 9 km model by name, so the source can't change without us knowing. If Open-Meteo can't serve it, fall back to
+    // its own choice of model and say so. A lost connection doesn't retry.
+    const get = async model => {
+      const res = await fetch(FC_URL + "?" + new URLSearchParams({ latitude: lat, longitude: lon, daily: Object.values(FC_VARS).join(","),
+        timezone: "auto", forecast_days: 7, wind_speed_unit: "kmh", ...(model ? { models: model } : {}) }), { cache: "no-store" });
+      if (!res.ok) throw new Error(`the forecast server replied ${res.status}`);
+      const d = (await res.json()).daily;
+      if (!d || !Array.isArray(d.time)) throw new Error("the forecast server sent no daily forecast");
+      const days = d.time.map((t, i) => { const o = { t }; for (const [k, v] of Object.entries(FC_VARS)) o[k] = num((d[v] || [])[i]); return o; });
+      if (!days.some(o => o.tmax !== null)) throw new Error("the forecast server sent an empty forecast");
+      return days;
+    };
+    let src = FC_MODEL, days;
+    try { days = await get(FC_MODEL); }
+    catch (e) { if (isNetErr(e)) throw e; console.warn("ECMWF forecast", e); src = ""; days = await get(""); }
+    const fc = { at: Date.now(), src, days };
     const all = pref.get("forecast", {});
     for (const k of Object.keys(all)) if (!(Date.now() - all[k].at < FC_KEEP)) delete all[k];
     all[key] = fc; pref.set("forecast", all);
@@ -5157,7 +5206,10 @@ async function ensureForecast(force) {
 function renderForecast() {
   const rows = document.getElementById("fcRows"), note = document.getElementById("fcNote"), days = fcDays();
   const why = FC_STATE.busy ? "downloading…" : FC_STATE.err ? "couldn't download: " + FC_STATE.err : "needs signal; it downloads by itself when you're online.";
-  const credit = `Forecast: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)`;
+  const om = `<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>`;
+  const credit = FC && FC.src !== FC_MODEL
+    ? `Forecast: ${om}'s blend of models (CC BY 4.0), as ECMWF's wasn't available`
+    : `Forecast: <a href="https://www.ecmwf.int/" target="_blank" rel="noopener">ECMWF</a> 9 km model via ${om} (CC BY 4.0)`;
   if (!days.length) { rows.innerHTML = ""; document.getElementById("fcText").textContent = ""; note.innerHTML = `${credit}: ${esc(why)}`; return; }
   const word = { g: "Good", f: "Fair", p: "Poor" }, r = v => v === null ? "–" : Math.round(v);
   rows.innerHTML = days.map(d => {
@@ -5836,6 +5888,12 @@ document.addEventListener("click", e => {
   const a = e.target.closest('a[href^="#h-"]'); if (!a) return;
   e.preventDefault(); openGuide(a.getAttribute("href").slice(1));
 });
+// Panels that open and close: remember which ones were left closed.
+document.querySelectorAll("details.fold[data-fold]").forEach(d => {
+  const k = "fold:" + d.dataset.fold;
+  d.open = pref.get(k, true);
+  d.addEventListener("toggle", () => pref.set(k, d.open));
+});
 document.getElementById("btnBack").addEventListener("click", () => {
   const t = GUIDE.from, y = GUIDE.y; GUIDE.from = null;
   showTab(t); window.scrollTo({ top: y });
@@ -5891,7 +5949,9 @@ function showNoData() {
   document.getElementById("tiles").innerHTML = `<div class="tile" style="grid-column:1/-1"><b>Welcome to OpenPaddock.</b>
     <div class="ts" style="margin-top:4px">Tap <b>Update data</b> to download ${HISTORY_START_YEAR}–today for this location (needs signal,
     about 20 seconds). Or pick your own location on the <b>Farm</b> tab.</div></div>`;
-  document.querySelectorAll(".dash > section").forEach(s => { s.hidden = true; });
+  document.querySelectorAll(".dash > section:not(#glance)").forEach(s => { s.hidden = true; });
+  document.querySelector("#glance details").open = true;   // the welcome note lives in the tiles
+  document.getElementById("glancePeek").textContent = "";
   document.querySelectorAll("[data-nodata]").forEach(e => { e.hidden = false; });
   document.getElementById("historyRow").hidden = true;
   renderSquares();
