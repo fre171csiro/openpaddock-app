@@ -44,15 +44,15 @@
   h2 { font-size:16px; margin:0 6px 2px; }
   .q { font-size:13px; color:var(--ink2); margin:0 6px 6px; }
   /* panels that open and close from their heading (state kept per panel) */
-  details.fold > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+  details.drawer > summary { list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between;
                            gap:8px; padding-right:6px; }
-  details.fold > summary::-webkit-details-marker { display:none; }
-  details.fold > summary::after { content:"▾"; color:var(--ink2); }
-  details.fold[open] > summary::after { content:"▴"; }
-  details.fold > summary h2 { margin-bottom:2px; }
-  details.fold:not([open]) > summary h2 { margin-bottom:4px; }
-  details.fold > summary .peek { font-size:13px; color:var(--ink2); font-weight:400; }
-  details.fold[open] > summary .peek { display:none; }
+  details.drawer > summary::-webkit-details-marker { display:none; }
+  details.drawer > summary::after { content:"▾"; color:var(--ink2); }
+  details.drawer[open] > summary::after { content:"▴"; }
+  details.drawer > summary h2 { margin-bottom:2px; }
+  details.drawer:not([open]) > summary h2 { margin-bottom:4px; }
+  details.drawer > summary .peek { font-size:13px; color:var(--ink2); font-weight:400; }
+  details.drawer[open] > summary .peek { display:none; }
   #glance .tiles { margin:4px 6px 6px; }
   #glance .tile { background:#fafafa; }
   .note { font-size:12px; color:var(--ink2); margin:4px 6px 6px; }
@@ -190,16 +190,17 @@
 
 <!-- ======================= NOW: this week ======================= -->
 <main id="tabNow" class="dash">
-  <section id="glance"><details class="fold" data-fold="glance" open>
+  <section id="glance"><details class="drawer" data-fold="glance" open>
     <summary><div><h2>Rain, temperature and soil water <a class="help" href="#h-c-tiles" aria-label="Guide: rain, temperature and soil water">?</a></h2>
       <div class="peek q" id="glancePeek"></div></div></summary>
     <p class="q">The last week and month at this location, from SILO's daily data. Each box gives the figure and, underneath,
-       what it's measured against: evaporation, the median for this date, or other years. The rain totals for the fallow and
-       growing season carry a decile: 1 is among the driest years on record, 10 among the wettest.</p>
+       what it's measured against: evaporation, the median for this date, or other years. Rain totals carry a decile:
+       1 is among the driest years on record, 10 among the wettest. A new fallow or growing season gets its decile from
+       its 22nd day; until then it's said as mm above or below the median for the date.</p>
     <div class="tiles" id="tiles"></div>
   </details></section>
 
-  <section><details class="fold" data-fold="crops" open>
+  <section><details class="drawer" data-fold="crops" open>
     <summary><div><h2>Your crops right now <a class="help" href="#h-c-crops" aria-label="Guide: your crops right now">?</a></h2>
       <div class="peek q" id="cropsPeek"></div></div></summary>
     <p class="q" id="cropsNowQ"></p>
@@ -448,9 +449,15 @@
     </ul>
     <h3>Deciles: is this season wet or dry?</h3>
     <p>Line up all past years from driest to wettest and split them into ten groups. <b>Decile 1</b> = among the driest 10% of years,
-       <b>decile 5–6</b> = about normal, <b>decile 10</b> = among the wettest.</p>
-    <div class="eg"><b>Right now</b>Fallow rain since 1 November is <span class="live" data-u="falTot"></span>, decile
-       <span class="live" data-u="falDec"></span> (median for this date <span data-u="falMed"></span>).</div>
+       <b>decile 5–6</b> = about normal, <b>decile 10</b> = among the wettest. A year that ties with past years sits in the middle
+       of them, so a dry month when most years are dry is about usual.</p>
+    <p>A season's total so far is only given a decile from its <b>22nd day</b> (22 November for the fallow, 22 April for the growing
+       season). In the first three weeks a single shower can make it "among the wettest", so it's said as mm above or below the
+       median for the date instead. For a view that never resets, the <b>last 30 days</b> box carries a decile for the time of
+       year all year round: on 1 April it covers March, so it shows whether the autumn break has come.</p>
+    <div class="eg"><b>Right now</b>Fallow rain since 1 November is <span class="live" data-u="falTot"></span>,
+       <span class="live" data-u="falRank"></span> (median for this date <span data-u="falMed"></span>). The last 30 days:
+       <span class="live" data-u="r30"></span>, <span class="live" data-u="r30Rank"></span>.</div>
     <h3>Frost and heat thresholds</h3>
     <p>Temperatures are measured in a weather screen about 1.2 m above the ground. On a clear, still night the crop canopy is usually
        2–3°C colder, so a screen minimum of <b>2°C or below</b> is counted as a frost. Heat days are a screen maximum of <b>32°C or above</b>.</p>
@@ -464,10 +471,12 @@
     <p>A quick check of the last week and month, from SILO's daily data for this location:</p>
     <ul>
       <li><b>Rain, last 7 days</b>: rain to 9am on the newest SILO day, usually yesterday or the day before.</li>
-      <li><b>Rain, last 30 days</b>: shown against evaporation over the same 30 days. If evaporation is much bigger, the soil is drying out.</li>
+      <li><b>Rain, last 30 days</b>: shown against evaporation over the same 30 days. If evaporation is much bigger, the soil is drying out.
+          Its decile compares these 30 days with the same 30 days in past years, so it means something on any day of the year.</li>
       <li><b>Fallow rain since 1 Nov</b>: the summer fallow total so far, with the median for this date and its decile
-          (1 = among the driest years on record, 10 = among the wettest). See <a href="#h-basics">Deciles</a>.</li>
-      <li><b>Growing season</b>: April to October rain so far, with its median and decile.</li>
+          (1 = among the driest years on record, 10 = among the wettest). See <a href="#h-basics">Deciles</a>.
+          For the first three weeks (to 21 November) it says mm above or below the median instead, and when the decile starts.</li>
+      <li><b>Growing season</b>: April to October rain so far, with its median and decile; the same three weeks apply, to 21 April.</li>
       <li><b>Frost days</b> and <b>heat days</b>, last 30: days with a screen minimum of 2°C or below, or a maximum of 32°C or above.</li>
       <li><b>Root-zone</b> and <b>topsoil water</b>: how full the soil is, and how that compares with other years on this date.
           See <a href="#h-soil">Soil water</a>.</li>
@@ -600,7 +609,7 @@
       <li><b>Rain, Season Apr–Oct</b> (Season tab): garlic's season is almost exactly this window. A season under the bands means more
           irrigation was needed.
           <span class="eg" style="display:block"><b>Example</b><span data-u="curGs"></span> season rain was <span class="live" data-u="gsTot"></span>
-          (decile <span class="live" data-u="gsDec"></span>; median <span data-u="gsMed"></span>).</span></li>
+          (<span class="live" data-u="gsRank"></span>; median <span data-u="gsMed"></span>).</span></li>
       <li><b>Rain, Monthly, Sep–Nov</b> (Season tab): bulbs size up in spring. Water stress then gives small bulbs, so if these months are below the
           grey bars, irrigate to keep the soil moist.</li>
       <li><b>Last 60 days, rain and evaporation</b> (Now tab): about 2–4 weeks before harvest, stop irrigating so the bulbs firm up and cure. A run of
@@ -686,14 +695,31 @@
 
   <section id="h-sorghum" data-crop="sorghum">
     <h2 class="crop">🌾 Sorghum</h2>
-    <p>A summer crop: sown <b>September–January</b>, flowering in summer, harvested <b>March–June</b>.</p>
+    <p>A summer crop, sown in spring or early summer once the soil is warm, flowering in summer and harvested in autumn.
+       The app works out a <b>sowing window for this location</b> from its own climate, and the stages in "Your crops right now"
+       follow from it.
+       <span class="eg" style="display:block"><b>Right now</b>Sowing window here: <span class="live" data-u="sorgWindow"></span>.</span></p>
+    <h3>How the sowing window is worked out</h3>
+    <ul>
+      <li><b>Opens</b> at the latest of: the date the soil at seed depth first reaches <b>16°C at 8am for 3 days, rising</b>, in half
+          of past springs; the day after the cautious last spring frost (1 year in 5 is later); and 1 September.</li>
+      <li><b>Closes</b> about <b>4 months before the cautious first autumn frost</b> (1 year in 5 is earlier), so a crop can finish
+          grain fill, and by 31 January.</li>
+      <li>A window shorter than <b>3 weeks</b>, or none, means sorghum is <b>marginal here</b>: too cool in spring, or too short a
+          frost-free season. South of about 33°S that is the usual answer.</li>
+      <li><b>Soil temperature</b> is modelled, not measured. Past springs: ERA5-Land (the Copernicus/ECMWF reanalysis), top 7 cm,
+          the last 20 springs, downloaded once per location. This season: the ECMWF forecast's 6 cm soil temperature for the last
+          3 days and the days ahead, read at 8am standard time. Both are for bare soil: retained stubble keeps the seedbed
+          cooler, so check with a probe before sowing. 18°C or more is ideal for early sowing and quick establishment.</li>
+    </ul>
     <ul>
       <li><b>Stored soil water</b> decides most dryland sorghum crops. A common guide is to plant into at least 1 m of wet soil, about
           100 mm of plant-available water on most cropping soils, unless good rain is forecast. The <b>Soil water</b> tiles (Now tab)
           and chart (Season tab) show how full the root zone is and how that compares with past years.
           <span class="eg" style="display:block"><b>Right now</b>The root zone here is <span class="live" data-u="soilNow"></span>.</span></li>
-      <li><b>Sowing</b>: when the soil at seed depth is 16°C or more at 8am and rising. Early sowings risk a late frost: the
-          <b>Frost and heat</b> chart (Plan tab) shows how often frost has come after each date.</li>
+      <li><b>Sowing</b>: when the soil at seed depth is 16°C or more at 8am for about 3 days and rising. In the window, the note
+          shows the estimated 8am soil temperature for the last 3 days and when the forecast has it warm enough. Early sowings
+          risk a late frost: the <b>Frost and heat</b> chart (Plan tab) shows how often frost has come after each date.</li>
       <li><b>Flowering</b>: water stress and heat over about 38°C around flowering cut yield most. Choose the sowing date so
           flowering misses the hottest, driest part of summer.</li>
       <li><b>Harvest</b>: the first autumn frost ends the crop's growth. Grain dries slowly in wet weeks; the <b>Hay and harvest</b>
@@ -739,6 +765,8 @@
           data by mid-morning.</li>
       <li><b>Soil water</b> from the Bureau of Meteorology's <b>AWRA-L</b> model (Australian Water Outlook). It usually has one
           day more than SILO.</li>
+      <li><b>Soil temperature</b> for sorghum sowing: <b>ERA5-Land</b> (Copernicus Climate Change Service, ECMWF) for past springs
+          and the ECMWF forecast for this week, both via <b>Open-Meteo</b>. Downloaded once per location; modelled, not measured.</li>
       <li><b>Forecast</b> for the next 7 days: <b>ECMWF</b>'s 9 km model, via <b>Open-Meteo</b>. It downloads by itself whenever you have signal and is at most
           3 hours old; it isn't saved with the location's data.</li>
     </ul>
@@ -4499,7 +4527,7 @@ const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 const MARK_A = "@@SILO-" + "DATA-BEGIN@@", MARK_B = "@@SILO-" + "DATA-END@@";
 // Filled in by `openpaddock build`.
 // mode: "file" = single downloadable file (checks GitHub releases); "pwa" = web app (its service worker updates it).
-const APP = { version: "0.7.0", built: "2026-12-11", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
+const APP = { version: "0.8.0", built: "2026-12-11", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
 
 // ---------- assumptions (edit to suit) ----------
 const FROST_T = 2.0, HEAT_T = 32.0, WUE = 20.0, EVAP_LOSS = 110.0, FALLOW_EFF = 0.30;
@@ -4700,6 +4728,7 @@ function activate(key, meta, rows, soil = new Map()) {
   renderSquares();
   if (MAP.ready) refreshMap();
   ensureSoil(false);   // background: fetch any missing soil water for this square
+  ensureSoilTemp();    // and the springs of soil temperature for the sorghum window
   ensureForecast(false);
   setTimeout(autoRefresh, 0);   // after the caller has finished (and saved) the square it opened
 }
@@ -4719,7 +4748,32 @@ function sum(f, a, b) { let s = 0; a = Math.max(a, D.first); b = Math.min(b, D.l
 function count(f, a, b, test) { let c = 0; a = Math.max(a, D.first); b = Math.min(b, D.last); for (let n = a; n <= b; n++) { const v = D[f][n - D.first]; if (!isNaN(v) && test(v)) c++; } return c; }
 function quantile(arr, q) { const s = [...arr].sort((a, b) => a - b); const p = (s.length - 1) * q, lo = Math.floor(p), hi = Math.ceil(p); return s[lo] + (s[hi] - s[lo]) * (p - lo); }
 const median = a => quantile(a, 0.5);
-function decileOf(v, hist) { const f = hist.filter(h => h < v).length / hist.length; return Math.min(10, Math.max(1, Math.ceil(f * 10))); }
+// Decile of v among past years. A tie (within 0.05 mm) counts as half below, half above, so 0 mm when most past years
+// also had 0 mm is about usual, not the driest or the wettest.
+function decileOf(v, hist) {
+  const below = hist.filter(h => h < v - 0.05).length, same = hist.filter(h => Math.abs(h - v) <= 0.05).length;
+  return Math.min(10, Math.max(1, Math.ceil((below + same / 2) / hist.length * 10)));
+}
+// A season's rain so far is only given a decile from its 22nd day: before that the totals are too small to rank
+// (one shower makes "decile 10"). Until then it is said as mm above or below the median for the date.
+const DECILE_FROM_DAY = 22;
+// Rain over the n days to day `last`, against the same n days (same end date) in every earlier year on record.
+function rollingRain(last, n) {
+  const [Y, M, Dd] = ymd(last), total = sum("rain", last - n + 1, last), hist = [];
+  for (let y = ymd(D.first)[0]; y < Y; y++) {
+    const e = dn(y, M, M === 2 && Dd === 29 ? 28 : Dd);
+    if (e - n + 1 >= D.first) hist.push(sum("rain", e - n + 1, e));
+  }
+  return hist.length >= 3 ? { n, total, median: median(hist), decile: decileOf(total, hist) } : null;
+}
+// "decile 3", or before a season's 22nd day "2 mm below the median for this date; decile from 22 Apr".
+function rankWords(s) {
+  if (!s) return null;
+  if (s.decile !== null) return `decile ${s.decile}`;
+  const d = s.total - s.median, by = Math.round(Math.abs(d));
+  return (by < 1 ? "same as the median for this date" : `${by} mm ${d > 0 ? "above" : "below"} the median for this date`) +
+    `; decile from ${fmt(s.from, { day: "numeric", month: "short" })}`;
+}
 
 // ---------- chart chrome ----------
 // Dragging on a chart is off, so a finger on a phone still scrolls the page. Time charts zoom and pan with the
@@ -4781,7 +4835,9 @@ function cumChart(id, sm, sd, em, ed, label, curLabel) {
       hovertemplate: `${curLabel} %{y:.0f} mm<extra></extra>`, type: "scatter" },
   ], layout({ yaxis: { title: yt("mm since start") }, xaxis: { tickformat: "%d %b" }, slider: true }));
   const i = cur.cs.length - 1, same = hist.map(h => h.cs[Math.min(i, h.cs.length - 1)]), total = cur.cs[i];
-  return { total, median: median(same), decile: decileOf(total, same) };
+  const early = cur.cs.length < DECILE_FROM_DAY;   // too few days to rank: see rankWords
+  return { total, median: median(same), decile: early ? null : decileOf(total, same), days: cur.cs.length,
+           from: cur.s + DECILE_FROM_DAY - 1 };
 }
 
 // =================== RENDER DASHBOARD ===================
@@ -4810,10 +4866,13 @@ function render() {
   const r7 = sum("rain", last - 6, last), r30 = sum("rain", last - 29, last), e30 = sum("evap", last - 29, last);
   const fr30 = count("tmin", last - 29, last, v => v <= FROST_T), ht30 = count("tmax", last - 29, last, v => v >= HEAT_T);
   const tile = (l, v, s) => `<div class="tile"><div class="tl">${l}</div><div class="tv">${v}</div><div class="ts">${s}</div></div>`;
-  const ss = s => s ? `median ${s.median.toFixed(0)} mm · decile ${s.decile}` : "not enough history";
+  const ss = s => !s ? "not enough history" : s.decile !== null ? `median ${s.median.toFixed(0)} mm · decile ${s.decile}`
+    : rankWords(s).replace("; ", " · ");
+  const roll30 = rollingRain(last, 30), roll90 = rollingRain(last, 90);
   document.getElementById("tiles").innerHTML = [
     tile("Rain, last 7 days", `${r7.toFixed(0)} mm`, `to 9am ${fmtShort(last)} (newest SILO day)`),
-    tile("Rain, last 30 days", `${r30.toFixed(0)} mm`, `vs ${e30.toFixed(0)} mm evaporation`),
+    tile("Rain, last 30 days", `${r30.toFixed(0)} mm`, `vs ${e30.toFixed(0)} mm evaporation` +
+      (roll30 ? ` · decile ${roll30.decile} for the time of year` : "")),
     tile(`Fallow rain since 1 Nov ${curFal}`, sFal ? `${sFal.total.toFixed(0)} mm` : "–", ss(sFal)),
     tile(`${curGs} growing season`, sGs ? `${sGs.total.toFixed(0)} mm` : "–", "Apr–Oct · " + ss(sGs)),
     tile("Frost days, last 30", fr30, `min ≤ ${FROST_T}°C`),
@@ -4897,6 +4956,7 @@ function render() {
     }
     const S0 = dn(2001, 7, 1), A0 = dn(2002, 1, 1), r = Math.round;
     const sMed = r(median(sOff)), s80 = r(quantile(sOff, 0.8)), aMed = r(median(aOff)), a20 = r(quantile(aOff, 0.2));
+    FF = { s80, a20 };   // days from 1 Jul (cautious last spring frost) and from 1 Jan (cautious first autumn frost)
     Object.assign(U, {
       springMed: dShort(S0 + sMed), spring80: dShort(S0 + s80), autumnMed: dShort(A0 + aMed), autumn20: dShort(A0 + a20),
       ffdMed: `${r(median(ffd))} days`, ffd20: `${r(quantile(ffd, 0.2))} days`, cautiousDays: String(A0 + a20 - (S0 + s80)),
@@ -4909,7 +4969,7 @@ function render() {
       marker: { color: BLUE, cornerradius: 3 }, hovertemplate: "Week of %{x|%d %b}: frost in %{y:.0f}% of years<extra></extra>",
     }], layout({ yaxis: { title: yt("% of years with frost"), range: [0, 102] }, xaxis: { tickformat: "%d %b" },
                  hovermode: "closest", showlegend: false, bargap: 0.15, slider: true }));
-  } else { document.getElementById("ffText").textContent = ""; empty("cFF", "Needs at least 3 complete July–June years."); }
+  } else { FF = null; document.getElementById("ffText").textContent = ""; empty("cFF", "Needs at least 3 complete July–June years."); }
 
   // hay and harvest: runs of good drying days.
   // Rain dated n+1 is the 24 h to 9am on n+1, so it mostly fell on day n: day n dries well if evap(n) is high and rain(n+1) is low.
@@ -5004,12 +5064,16 @@ function render() {
     place: /^Location -?\d/.test(sqName(ACTIVE)) ? "the chosen location" : `the chosen location, ${sqName(ACTIVE)}`,
     nYears: String(histYears.length), last: fmt(last, { day: "numeric", month: "short", year: "numeric" }),
     r30: mm(r30), e30: mm(e30), use30: mm(use30), need30: mm(need30), ml30: (need30 / 100).toFixed(1),
-    falTot: sFal && mm(sFal.total), falDec: sFal && String(sFal.decile), falMed: sFal && mm(sFal.median),
-    curGs: String(curGs), gsTot: sGs && mm(sGs.total), gsDec: sGs && String(sGs.decile), gsMed: sGs && mm(sGs.median),
+    falTot: sFal && mm(sFal.total), falRank: rankWords(sFal), falMed: sFal && mm(sFal.median),
+    curGs: String(curGs), gsTot: sGs && mm(sGs.total), gsRank: rankWords(sGs), gsMed: sGs && mm(sGs.median),
+    r30Rank: roll30 && `decile ${roll30.decile}`,
     ypMed: ypM !== null ? `${ypM.toFixed(1)} t/ha` : null, nMed: ypM !== null ? String(Math.round(ypM * 40)) : null,
   });
   document.querySelectorAll("[data-u]").forEach(el => { el.textContent = U[el.dataset.u] || "–"; });
-  CTX = { U, month: CM, r7: mm(r7), r7v: r7, fr30, ht30, dryDays, blightDays, frostNow, sGs, sFal, hay };
+  const sw = sorghumWindow();
+  U.sorgWindow = sw ? (sw.marginal ? "marginal here (no window of 3 weeks or more)" : `${jd(sw.open)} to ${jd(sw.close)}`) : null;
+  CTX = { U, month: CM, r7: mm(r7), r7v: r7, fr30, ht30, dryDays, blightDays, frostNow, sGs, sFal, roll30, roll90, hay,
+          jul: last - dn(CM >= 7 ? CY : CY - 1, 7, 1) };   // days since 1 Jul: where the sorghum year is
   renderCropNotes();
   renderSoil();
 
@@ -5017,6 +5081,7 @@ function render() {
     "Data: SILO Data Drill (BoM-only dataset), CC BY 4.0 — longpaddock.qld.gov.au/silo. Derived statistics computed from it. " +
     "Soil water: Australian Water Outlook (AWRA-L), Bureau of Meteorology, CC BY 4.0 — awo.bom.gov.au, served by NCI. " +
     "Forecast: ECMWF open data, CC BY 4.0 — ecmwf.int; weather data by Open-Meteo.com, CC BY 4.0 — open-meteo.com (7-day drying table only). " +
+    "Soil temperature (sorghum sowing): ERA5-Land, contains modified Copernicus Climate Change Service information; ECMWF forecast; via Open-Meteo.com, CC BY 4.0. " +
     "Everything else is historical climate, not a forecast — check the BoM forecast and warnings before spraying or harvesting. " +
     `Record ${histYears.length} years, so deciles are approximate.` +
     (D.missing ? ` <b>${D.missing} days are missing</b> (from ${fmtShort(D.gapFrom)}) and count as zero rain.` : "");
@@ -5033,7 +5098,7 @@ function cropNotes(id, name, c, bd) {
   const dry = c.dryDays === 0 ? "Rain (2 mm+) in the last day." : `<b>${c.dryDays} day${c.dryDays === 1 ? "" : "s"}</b> since the last 2 mm of rain.`;
   const wetWeek = c.r7v >= 2;
   const frostLine = c.frostNow !== null ? `Chance of a frost still to come: <b>${c.frostNow}%</b> of years.` : "";
-  const season = c.sGs ? `Apr–Oct rain so far ${Math.round(c.sGs.total)} mm (decile ${c.sGs.decile}).` : "";
+  const season = c.sGs ? `Apr–Oct rain so far ${Math.round(c.sGs.total)} mm (${rankWords(c.sGs)}).` : "";
   const heat = `${c.ht30} heat day${c.ht30 === 1 ? "" : "s"} (≥${HEAT_T}°C) in the last 30.`;
   const h = c.hay;
   const spell = h.k3 !== null ? `Next fortnight in past years: a 3-day dry spell in <b>${h.k3}%</b>, a day of ${WET_DAY} mm+ rain in <b>${h.wet14}%</b>.` : "";
@@ -5046,7 +5111,7 @@ function cropNotes(id, name, c, bd) {
     else if (m >= 9 && m <= 10) { stage = "Bulbing"; n.push(water, heat); }
     else if (m >= 11) { stage = "Harvest"; n.push("Stop irrigating 2–4 weeks before lifting.",
       wetWeek ? `${c.r7} rain in the last 7 days — staining and rot risk; lift once it dries.` : `Dry week (${c.r7}) — good lifting and curing weather.`, dry, spell, fcLine); }
-    else { stage = "Storage / planning"; n.push("Next planting March–May.", `Fallow rain since 1 Nov: ${U.falTot} (decile ${U.falDec}).`); }
+    else { stage = "Storage / planning"; n.push("Next planting March–May.", `Fallow rain since 1 Nov: ${U.falTot} (${U.falRank}).`); }
     if (m >= 7 && m <= 11) n.push(c.blightDays >= 3
       ? `Rust weather: <b>${c.blightDays}</b> mild wet days in the last 14. ` + (bd ? "Check plants; remove badly infected ones and keep airflow up." : "Check plants; talk to your agronomist if rust appears.")
       : "Few mild wet days lately — low rust pressure.");
@@ -5076,31 +5141,46 @@ function cropNotes(id, name, c, bd) {
       n.push(season || dry, "Few good drying days at this time of year: silage or baleage is the safer way to keep surplus feed." +
         (U.hay50 ? ` A 4-day dry spell comes in at least half of years from ${U.hay50}.` : ""));
     }
-  } else if (id === "sorghum") {   // summer crop: sown Sep–Jan, harvested Mar–Jun
-    const rz = rootNow();
+  } else if (id === "sorghum") {   // summer crop: stages from this location's sowing window (sorghumWindow)
+    const rz = rootNow(), w = SORGHUM, t = c.jul;
     const soilLine = rz ? `Root-zone soil water <b>${Math.round(rz.v)}% full</b>` + (rz.r === null ? "." : `, ${soilWords(rz.r)}.`) : "";
     const store = "Plant into at least 1 m of wet soil, about 100 mm of plant-available water on most cropping soils, unless good rain is forecast.";
-    if (m >= 9 || m === 1) {
-      stage = m <= 10 ? "Sowing" : "Sowing & early growth";
-      n.push(soilLine, store, "Sow when the soil at seed depth is 16°C or more at 8am and rising.", m <= 10 ? frostLine : "",
-        m >= 12 || m === 1 ? heat : "");
-    } else if (m <= 3) {
+    const autumn = `First autumn frost: median ${U.autumnMed}, 1 year in 5 before ${U.autumn20}. Frost ends the crop's growth.`;
+    const soilT = !w ? "" : w.soil ? `The soil reaches ${SORG.ok}°C at 8am for ${SORG.run} days by ${w.warm === null ? "the end of December only in some years" : jd(w.warm)} in half of years`
+      : ST_STATE.busy.has(ACTIVE) ? "Soil temperature history is downloading" : "Soil temperature history isn't on this phone yet (it needs signal)";
+    const winLine = !w ? "" : `Sowing window here: <b>${jd(w.open)} to ${jd(w.close)}</b>. ${soilT}; the cautious last frost (1 year in 5 later) is ` +
+      `${U.spring80}; sow by ${jd(w.close)} to finish before the cautious first autumn frost, ${U.autumn20}.`;
+    if (!w) {   // under 3 years of data: no window
+      stage = "Summer crop"; n.push(soilLine, store, soilNowLine(), "Sow when the soil at seed depth is 16°C or more at 8am for 3 days and rising.");
+    } else if (w.marginal) {
+      stage = "Marginal here";
+      const why = w.why === "warm" ? `the soil is rarely ${SORG.ok}°C at 8am for ${SORG.run} days before late spring`
+        : w.why === "frost" ? `frost can come as late as ${U.spring80} (1 year in 5)` : "the frost-free season is short";
+      n.push(`<b>Sorghum is marginal here</b>: ${why}, and a crop sown after ${jd(w.close)} risks the first autumn frost (1 year in 5 before ${U.autumn20}) before grain fill.` +
+        (w.open <= w.close ? ` The window is only ${jd(w.open)} to ${jd(w.close)}.` : " There is no safe window most years."),
+        w.soil ? "" : soilT + ".", soilNowLine());
+    } else if (t >= w.open && t <= w.close) {
+      stage = t > w.open + 45 ? "Sowing & early growth" : "Sowing";
+      n.push(soilNowLine(), soilLine, store, winLine, frostLine, t > w.open + 45 ? heat : "");
+    } else if (t > w.close && t >= (w.open + w.close) / 2 + SORG.toHarvest && t <= Math.min(w.close + SORG.harvestTo, 364)) {
+      stage = "Harvest";
+      n.push(autumn, wetWeek ? `${c.r7} rain this week: grain dries slowly, check the forecast.` : `Dry week (${c.r7}): good harvest weather.`, spell, fcLine);
+    } else if (t > w.close && t < (w.open + w.close) / 2 + SORG.toHarvest) {
       stage = "Growing & flowering";
       n.push(soilLine, heat, "Water stress and heat over about 38°C around flowering cut yield most.", dry);
-    } else if (m <= 6) {
-      stage = "Harvest";
-      n.push(`First autumn frost: median ${U.autumnMed}, 1 year in 5 before ${U.autumn20}. Frost ends the crop's growth.`,
-        wetWeek ? `${c.r7} rain this week: grain dries slowly, check the forecast.` : `Dry week (${c.r7}): good harvest weather.`, spell, fcLine);
+    } else if (t < w.open && t >= w.open - SORG.soon) {
+      stage = "Sowing soon";
+      n.push(winLine, soilNowLine(), soilLine, store);
     } else {
       stage = "Fallow & planning";
-      n.push(soilLine, store, bd ? "Control winter weeds by cultivation or grazing to save stored water. " + dry
-                                 : "Control winter weeds to save stored water.");
+      n.push(winLine, soilLine, bd ? "Control weeds by cultivation or grazing to save stored water. " + dry
+                                   : "Control weeds to save stored water for the next crop.");
     }
   } else { // wheat, barley, canola
     if (m >= 11) { stage = "Harvest"; n.push(wetWeek ? `${c.r7} rain this week — check the forecast before harvesting.` : `Dry week (${c.r7}) — good harvest weather; check the forecast.`,
       spell, fcLine, c.ht30 ? `${heat} On hot, windy days check harvest restrictions with your fire service.` : "",
-      `Fallow rain since 1 Nov: ${U.falTot} (decile ${U.falDec}).`); }
-    else if (m <= 3) { stage = "Fallow"; n.push(`Fallow rain: ${U.falTot} (decile ${U.falDec}).`,
+      `Fallow rain since 1 Nov: ${U.falTot} (${U.falRank}).`); }
+    else if (m <= 3) { stage = "Fallow"; n.push(`Fallow rain: ${U.falTot} (${U.falRank}).`,
       bd ? "Control summer weeds after rain by cultivation or grazing. " + dry : "Control summer weeds after rain to save stored water."); }
     else if (m <= 6) { stage = "Sowing"; n.push(`Median-year yield potential ${U.ypMed}: about ${U.nMed} kg N/ha crop demand` +
       (bd ? " — supply from legumes, compost or manure." : " — budget fertiliser against soil N."), season); }
@@ -5183,18 +5263,22 @@ async function ensureForecast(force) {
     // its own choice of model and say so. A lost connection doesn't retry.
     const get = async model => {
       const res = await fetch(FC_URL + "?" + new URLSearchParams({ latitude: lat, longitude: lon, daily: Object.values(FC_VARS).join(","),
-        timezone: "auto", forecast_days: 7, wind_speed_unit: "kmh", ...(model ? { models: model } : {}) }), { cache: "no-store" });
+        timezone: "auto", forecast_days: 7, wind_speed_unit: "kmh", hourly: "soil_temperature_6cm", past_days: SORG.run,
+        ...(model ? { models: model } : {}) }), { cache: "no-store" });
       if (!res.ok) throw new Error(`the forecast server replied ${res.status}`);
-      const d = (await res.json()).daily;
+      const j = await res.json(), d = j.daily;
       if (!d || !Array.isArray(d.time)) throw new Error("the forecast server sent no daily forecast");
       const days = d.time.map((t, i) => { const o = { t }; for (const [k, v] of Object.entries(FC_VARS)) o[k] = num((d[v] || [])[i]); return o; });
       if (!days.some(o => o.tmax !== null)) throw new Error("the forecast server sent an empty forecast");
-      return days;
+      // soil at 8am local standard time: the times are local clock time, an hour later in daylight saving
+      const h = j.hourly || {}, hh = String(Math.round(8 + (j.utc_offset_seconds || 0) / 3600 - stdZone(+lon)[1])).padStart(2, "0");
+      const soil = (h.time || []).flatMap((t, i) => t.endsWith(`T${hh}:00`) ? [{ t: t.slice(0, 10), v: num((h.soil_temperature_6cm || [])[i]) }] : []);
+      return { days, soil };
     };
-    let src = FC_MODEL, days;
-    try { days = await get(FC_MODEL); }
-    catch (e) { if (isNetErr(e)) throw e; console.warn("ECMWF forecast", e); src = ""; days = await get(""); }
-    const fc = { at: Date.now(), src, days };
+    let src = FC_MODEL, got;
+    try { got = await get(FC_MODEL); }
+    catch (e) { if (isNetErr(e)) throw e; console.warn("ECMWF forecast", e); src = ""; got = await get(""); }
+    const fc = { at: Date.now(), src, days: got.days, soil: got.soil };
     const all = pref.get("forecast", {});
     for (const k of Object.keys(all)) if (!(Date.now() - all[k].at < FC_KEEP)) delete all[k];
     all[key] = fc; pref.set("forecast", all);
@@ -5306,6 +5390,107 @@ function rootNow() {
   const v = SOIL.get(last)[0], past = soilPast(0, last);
   return { v, last, r: past.length >= 10 ? past.filter(h => h < v).length / past.length : null };
 }
+// =================== SOIL TEMPERATURE: the sorghum sowing window ===================
+// The sowing rule (GRDC, NSW DPI, Qld DAF): soil at seed depth 16°C or more at 8am local standard time, for about 3 days
+// and rising; 18°C or more is ideal. SILO has no soil temperature, so it is modelled:
+//  - history: ERA5-Land (Copernicus/ECMWF reanalysis), top 7 cm, via Open-Meteo's archive. August-December of the last
+//    SORG.years complete springs, kept on the phone per location (pref "soilTemp"): the typical date the rule is first met.
+//  - this season: the forecast request's 6 cm soil temperature (ECMWF via Open-Meteo), last 3 days and the days ahead.
+// Both are for bare soil: retained stubble keeps a seedbed cooler, so the notes say to check with a probe.
+const ST_URL = "https://archive-api.open-meteo.com/v1/archive";
+const SORG = {
+  ok: 16, ideal: 18, run: 3,     // °C at 8am, days in a row (rising)
+  toFrost: 120,                  // sow at least this many days before the cautious first autumn frost, to finish grain fill
+  from: 62, to: 214,             // calendar bounds, days from 1 Jul: 1 Sep to 31 Jan
+  minWindow: 21,                 // a window shorter than this: sorghum is marginal here
+  toHarvest: 130, harvestTo: 150, // harvest from a typical sowing (mid-window) + this; until the last sowing + this
+  soon: 28, years: 20,           // "sowing soon" this many days before the window; springs of history used
+};
+// A time zone without daylight saving gives 8am standard time directly: WA, SA/NT, then the eastern states.
+const stdZone = lon => lon < 129 ? ["Australia/Perth", 8] : lon < 141 ? ["Australia/Darwin", 9.5] : ["Australia/Brisbane", 10];
+const ST_STATE = { busy: new Set(), err: "" };
+let FF = null, SORGHUM = null;   // frost-free season numbers (render); the sorghum window for the location on screen
+const stYears = () => { const t = today(), [CY] = ymd(t), last = dn(CY, 12, 31) < t ? CY : CY - 1;   // complete springs
+  return Array.from({ length: SORG.years }, (_, i) => last - i); };
+async function fetchSoilTempYear(lat, lon, y) {   // 8am values, 1 Aug..31 Dec of year y (153 numbers, null where missing)
+  const res = await fetch(ST_URL + "?" + new URLSearchParams({ latitude: lat, longitude: lon, start_date: `${y}-08-01`,
+    end_date: `${y}-12-31`, hourly: "soil_temperature_0_to_7cm", models: "era5_land", timezone: stdZone(+lon)[0] }), { cache: "no-store" });
+  if (!res.ok) throw new Error(`the soil temperature server replied ${res.status}`);
+  const h = (await res.json()).hourly || {}, v = h.soil_temperature_0_to_7cm || [];
+  const out = (h.time || []).flatMap((t, i) => t.endsWith("T08:00") ? [typeof v[i] === "number" ? Math.round(v[i] * 10) / 10 : null] : []);
+  if (out.length < 150) throw new Error("the soil temperature server sent too few days");
+  return out;
+}
+// Background fetch of the springs not yet on the phone, for the location on screen; never throws.
+async function ensureSoilTemp() {
+  const key = ACTIVE, lat = META.lat, lon = META.lon;
+  if (!key || !navigator.onLine || ST_STATE.busy.has(key)) return;
+  const all = pref.get("soilTemp", {}), have = (all[key] || {}).y || {};
+  const jobs = stYears().filter(y => !have[y]);
+  if (!jobs.length) return;
+  ST_STATE.busy.add(key); ST_STATE.err = "";
+  try {
+    let i = 0;
+    await Promise.all(Array.from({ length: Math.min(3, jobs.length) }, async () => {
+      while (i < jobs.length) { const y = jobs[i++]; have[y] = await fetchSoilTempYear(lat, lon, y); }
+    }));
+  } catch (e) { ST_STATE.err = isNetErr(e) ? "no connection to the soil temperature server" : e.message; console.warn("soil temperature", e); }
+  const keep = pref.get("soilTemp", {}); keep[key] = { at: Date.now(), y: have }; pref.set("soilTemp", keep);
+  ST_STATE.busy.delete(key);
+  if (key === ACTIVE) { sorghumWindow(); renderCropNotes(); }
+}
+// Index of the first day the rule is met (SORG.run days at or above `t`, the last no colder than the first), or null.
+function warmFrom(vals, t = SORG.ok) {
+  for (let i = SORG.run - 1; i < vals.length; i++) {
+    let ok = true; for (let k = 0; k < SORG.run; k++) if (!(vals[i - k] >= t)) { ok = false; break; }
+    if (ok && vals[i] >= vals[i - SORG.run + 1]) return i;
+  }
+  return null;
+}
+// The location's typical sorghum sowing window, in days from 1 Jul: opens at the later of the median date the soil rule is
+// first met, the day after the cautious (1 in 5) last spring frost and 1 Sep; closes SORG.toFrost days before the cautious
+// first autumn frost, and by 31 Jan. Shorter than SORG.minWindow: marginal. Sets and returns SORGHUM (null without data).
+function sorghumWindow() {
+  SORGHUM = null;
+  if (!D || !FF) return null;
+  const ys = ((pref.get("soilTemp", {})[ACTIVE] || {}).y) || {}, firsts = [];
+  for (const y of stYears()) if (ys[y]) { const i = warmFrom(ys[y]); firsts.push(i === null ? Infinity : i + 31); }   // 1 Aug = day 31
+  const soil = firsts.length >= 5, warm = soil ? median(firsts) : null;
+  const frost = FF.s80 + 1, autumn = FF.a20 + 184;   // 1 Jan = day 184 from 1 Jul
+  const open = Math.max(SORG.from, frost, soil && isFinite(warm) ? Math.round(warm) : -1);
+  const close = Math.min(SORG.to, autumn - SORG.toFrost);
+  const why = !soil ? null : !isFinite(warm) ? "warm" : open > close ? (Math.round(warm) >= frost ? "warm" : "frost") : "short";
+  SORGHUM = { open, close, warm: soil && isFinite(warm) ? Math.round(warm) : null, soil, frost, autumn,
+              marginal: !isFinite(warm) || close - open + 1 < SORG.minWindow, why };
+  // the Guide's "Right now" line, also when the soil temperature history arrives after the page was drawn
+  const txt = SORGHUM.marginal ? "marginal here (no window of 3 weeks or more)" : `${jd(open)} to ${jd(close)}`;
+  if (CTX && CTX.U) CTX.U.sorgWindow = txt;
+  document.querySelectorAll('[data-u="sorgWindow"]').forEach(el => { el.textContent = txt; });
+  return SORGHUM;
+}
+const jd = off => fmt(dn(2001, 7, 1) + off, { day: "numeric", month: "short" });   // day from 1 Jul -> "25 Sep"
+// Soil at 8am over the last SORG.run days to today, and the first day ahead the rule is met (from the forecast).
+function soilNow() {
+  if (!FC || !FC.soil || !FC.soil.length) return null;
+  const t = localToday(), past = FC.soil.filter(d => dnIso(d.t) <= t).slice(-SORG.run);
+  if (past.length < SORG.run || past.some(d => d.v === null)) return null;
+  // Rising matters near the threshold: a spell at 18°C or more is ideal whichever way it's moving.
+  const v = past.map(d => d.v), rising = v[v.length - 1] >= v[0];
+  const band = v.every(x => x >= SORG.ideal) ? "ideal" : v.every(x => x >= SORG.ok) ? (rising ? "ok" : "cooling") : "cold";
+  const ahead = FC.soil.filter(d => dnIso(d.t) > t - SORG.run && d.v !== null), i = warmFrom(ahead.map(d => d.v));
+  const first = band === "cold" && i !== null && dnIso(ahead[i].t) > t ? ahead[i].t : null;
+  return { v, band, first };
+}
+function soilNowLine() {
+  const s = soilNow(); if (!s) return "";
+  const word = { ideal: "ideal for sowing", ok: "warm enough to sow", cooling: "warm enough, but cooling: watch the next few days",
+                 cold: "too cold to sow yet" }[s.band];
+  return `Soil at 8am, estimated: <b>${s.v.map(x => Math.round(x)).join(", ")}°C</b> over the last ${SORG.run} days: <b>${word}</b>` +
+    ` (${SORG.ok}°C or more for ${SORG.run} days and rising; ${SORG.ideal}°C or more is ideal).` +
+    (s.first ? ` The forecast has it warm enough from ${fcDay({ t: s.first }, true)}.` : "") +
+    " Modelled for bare soil, not measured: stubble keeps the seedbed cooler, so check with a probe.";
+}
+
 let SOIL_VIEW = 0;
 function renderSoil() {
   if (!D) return;
@@ -5367,7 +5552,8 @@ function squareStats(d, y0, y1) {
     // Apr-Oct so far, against the same stretch of earlier seasons
     const gy = last >= dn(CY, 4, 1) ? CY : CY - 1, s0 = dn(gy, 4, 1), len = Math.min(last, dn(gy, 10, 31)) - s0;
     const hist = []; for (let y = ymd(d.first)[0]; y < gy; y++) if (dn(y, 4, 1) >= d.first) hist.push(sum("rain", dn(y, 4, 1), dn(y, 4, 1) + len));
-    st.gs = { year: gy, total: sum("rain", s0, s0 + len), decile: hist.length >= 3 ? decileOf(sum("rain", s0, s0 + len), hist) : null };
+    st.gs = { year: gy, total: sum("rain", s0, s0 + len),   // no decile in a season's first three weeks (see DECILE_FROM_DAY)
+              decile: hist.length >= 3 && len + 1 >= DECILE_FROM_DAY ? decileOf(sum("rain", s0, s0 + len), hist) : null };
     if (y1 - y0 + 1 >= 3) {
       const ann = [], fr = [], ht = [], spring = [];
       for (let y = y0; y <= y1; y++) {
@@ -5889,7 +6075,7 @@ document.addEventListener("click", e => {
   e.preventDefault(); openGuide(a.getAttribute("href").slice(1));
 });
 // Panels that open and close: remember which ones were left closed.
-document.querySelectorAll("details.fold[data-fold]").forEach(d => {
+document.querySelectorAll("details.drawer[data-fold]").forEach(d => {
   const k = "fold:" + d.dataset.fold;
   d.open = pref.get(k, true);
   d.addEventListener("toggle", () => pref.set(k, d.open));
