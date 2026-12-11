@@ -94,6 +94,11 @@
   .doc h2 { margin:0 0 6px; }
   .doc h3 { font-size:14px; margin:12px 0 4px; scroll-margin-top:64px; }
   .doc li[id] { scroll-margin-top:64px; }
+  a.ref { font-size:11px; vertical-align:super; text-decoration:none; margin-left:1px; white-space:nowrap; }
+  ol.refs { padding-left:26px; } ol.refs > li { margin:6px 0 12px; }
+  ol.refs .says, ol.refs .used { display:block; color:var(--ink2); font-size:13px; margin-top:3px; }
+  ol.refs > li.hit { animation:refhit 2.4s ease-out; border-radius:6px; }
+  @keyframes refhit { 0%,40% { background:#fff1c2; } 100% { background:transparent; } }
   /* Guide sections open and close from their heading */
   .doc > section[id] > h2 { cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
   .doc > section[id] > h2::after { content:"▾"; color:var(--ink2); font-weight:400; }
@@ -422,7 +427,7 @@
       <a href="#h-pumpkin" data-crop="pumpkin">Pumpkin</a><a href="#h-cereal" data-crop="wheat barley canola">Wheat, barley, canola</a>
       <a href="#h-sorghum" data-crop="sorghum">Sorghum</a><a href="#h-hay" data-crop="hay">Hay &amp; pasture</a>
       <a href="#h-bd" class="only-bd">Biodynamic</a><a href="#h-update">Keeping it up to date</a><a href="#h-days">Which day is which</a>
-      <a href="#h-limits">Limits</a>
+      <a href="#h-limits">Limits</a><a href="#refs">References</a>
     </div>
     <p class="note">Tap a heading below to open or close it. <button class="btn small" id="btnGuideAll">Open all</button></p>
   </section>
@@ -442,15 +447,15 @@
        The last-60-days charts hold the past year: slide back to see earlier months.</p>
     <h3>Rain and evaporation in millimetres</h3>
     <ul>
-      <li>1 mm of rain = 1 litre per square metre = <b>10,000 L (10 kL) per hectare</b>.</li>
+      <li>1 mm of rain = 1 litre per square metre = <b>10,000 L (10 kL) per hectare</b>.<a class="ref" href="#ref-bom-rain"></a></li>
       <li>100 mm over a hectare = 1 megalitre (ML). Handy for irrigation: <b>mm ÷ 100 = ML/ha</b>.</li>
       <li><b>Evaporation</b> is pan evaporation: how much water an open pan loses in a day. A full, actively growing crop uses
-          roughly <b>0.8 × pan evaporation</b>. A young crop with little leaf uses much less.</li>
+          roughly <b>0.8 × pan evaporation</b>. A young crop with little leaf uses much less.<a class="ref" href="#ref-vro-pan"></a><a class="ref" href="#ref-fao56"></a></li>
     </ul>
     <h3>Deciles: is this season wet or dry?</h3>
     <p>Line up all past years from driest to wettest and split them into ten groups. <b>Decile 1</b> = among the driest 10% of years,
        <b>decile 5–6</b> = about normal, <b>decile 10</b> = among the wettest. A year that ties with past years sits in the middle
-       of them, so a dry month when most years are dry is about usual.</p>
+       of them, so a dry month when most years are dry is about usual.<a class="ref" href="#ref-bom-deciles"></a></p>
     <p>A season's total so far is only given a decile from its <b>22nd day</b> (22 November for the fallow, 22 April for the growing
        season). In the first three weeks a single shower can make it "among the wettest", so it's said as mm above or below the
        median for the date instead. For a view that never resets, the <b>last 30 days</b> box carries a decile for the time of
@@ -459,8 +464,8 @@
        <span class="live" data-u="falRank"></span> (median for this date <span data-u="falMed"></span>). The last 30 days:
        <span class="live" data-u="r30"></span>, <span class="live" data-u="r30Rank"></span>.</div>
     <h3>Frost and heat thresholds</h3>
-    <p>Temperatures are measured in a weather screen about 1.2 m above the ground. On a clear, still night the crop canopy is usually
-       2–3°C colder, so a screen minimum of <b>2°C or below</b> is counted as a frost. Heat days are a screen maximum of <b>32°C or above</b>.</p>
+    <p>Temperatures are measured in a weather screen about 1.2 m above the ground. On a clear, still night the ground is usually
+       about 2°C colder, so a screen minimum of <b>2°C or below</b> is counted as a frost.<a class="ref" href="#ref-bom-frost"></a><a class="ref" href="#ref-flohr"></a> Heat days are a screen maximum of <b>32°C or above</b>.<a class="ref" href="#ref-flohr"></a></p>
   </section>
 
   <section id="h-now">
@@ -488,7 +493,7 @@
        Switch locations and the notes switch with them. Each crop has its own section further down this Guide.</p>
     <h3 id="h-c-fc">Next 7 days: drying weather</h3>
     <p>The one forecast on the page. It's the 9 km global model of <a href="https://www.ecmwf.int/" target="_blank" rel="noopener">ECMWF</a>,
-       the European Centre for Medium-Range Weather Forecasts, widely regarded as the most accurate global forecast. ECMWF releases it
+       the European Centre for Medium-Range Weather Forecasts, one of the leading global forecast models.<a class="ref" href="#ref-ecmwf"></a> ECMWF releases it
        as open data (CC BY 4.0), and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, a free service,
        cuts it down to your 5 km cell so a phone can download it. The <b>rain chance</b> comes from Open-Meteo's ensembles: many runs
        of the ECMWF, US and German models, counting how many bring rain. If ECMWF's forecast can't be had, the app takes Open-Meteo's
@@ -496,7 +501,7 @@
        so you can still see it in the paddock. Each day is rated for cutting, curing and harvest:</p>
     <ul>
       <li><b>Good</b>: under 1 mm of rain and a rain chance of 20% or less, with strong drying: the humidity drops to 50% or less and
-          evaporation (FAO reference) is at least 3 mm.</li>
+          evaporation (FAO reference) is at least 3 mm.<a class="ref" href="#ref-fao56"></a><a class="ref" href="#refs-own"></a></li>
       <li><b>Poor</b>: 2 mm of rain or more, or a rain chance over 50%.</li>
       <li><b>Fair</b>: anything in between, such as a dry but humid or cloudy day.</li>
     </ul>
@@ -527,7 +532,7 @@
     <p>Hay cures, and grain and bulbs harvest best, in a run of <b>good drying days</b>: under 1 mm of rain and at least 4 mm of
        evaporation (a warm, sunny, breezy day). For each half-month the three lines show how often past years had a run of 3, 4 or
        5 such days starting then. Pasture hay usually needs 3–4 days and lucerne 4–6. Where the lines are low, silage or baleage
-       (1–2 days of wilting) is safer than hay.</p>
+       (about 2 days of wilting for chopped silage, 3 or more for baled) is safer than hay.<a class="ref" href="#ref-da-curing"></a><a class="ref" href="#ref-mla-silage"></a></p>
     <div class="eg"><b>Right now</b>In the fortnight from <span class="live" data-u="hayFrom"></span>, past years had a 3-day dry spell
        <span class="live" data-u="hay3"></span> of the time, 4 days <span class="live" data-u="hay4"></span> and 5 days
        <span class="live" data-u="hay5"></span>. From <span class="live" data-u="hay50"></span>, a 4-day spell comes in at least half of years.
@@ -537,7 +542,7 @@
     <h3 id="h-c-frost">Frost and heat</h3>
     <p><b>Flowering (winter crops)</b> is for crops that flower in spring. The blue line falls as frost risk passes; the orange line
        rises as heat risk arrives. Where they cross is the lowest-risk time for flowering, about
-       <span class="live" data-u="window"></span> here.</p>
+       <span class="live" data-u="window"></span> here.<a class="ref" href="#ref-flohr"></a></p>
     <p><b>Frost-free (summer crops)</b>: bars show how often each week has had a frost. For frost-tender summer crops, plant after
        the late spring frost date and finish before the early autumn frost date.</p>
     <div class="eg"><b>Right now</b>Last spring frost: median <span class="live" data-u="springMed"></span>, but 1 year in 5 it's after
@@ -548,7 +553,7 @@
     <p>The most <b>dryland wheat</b> the water could grow, from season rain plus some stored fallow rain. <b>Next season</b> gives
        it for a dry, a median and a wet season ahead: use it to budget nitrogen and other inputs. <b>Past years</b> shows it for each
        year: set your own yields against the bars, and a big gap means something other than water held the crop back. It does
-       not apply to irrigated vegetables.</p>
+       not apply to irrigated vegetables.<a class="ref" href="#ref-sa-wue"></a><a class="ref" href="#ref-french-schultz"></a></p>
   </section>
 
   <section id="h-soil">
@@ -556,7 +561,7 @@
     <p>The two soil water tiles (Now tab) and the <b>Soil water</b> chart (Season tab) come from the Bureau of Meteorology's water balance model,
        AWRA-L, the one behind the <a href="https://awo.bom.gov.au/" target="_blank" rel="noopener">Australian Water Outlook</a>.
        Each day it adds rain to the soil and takes off what plants use and what evaporates, drains and runs off, for the same
-       5 km grid cell as the climate data.</p>
+       5 km grid cell as the climate data.<a class="ref" href="#ref-awral"></a></p>
     <ul>
       <li><b>Root zone, 0–100 cm</b>: the water a crop can draw on. Use it for how much the soil has stored for the season,
           and for how hard the next weeks will lean on rain or irrigation.</li>
@@ -570,7 +575,7 @@
     <p class="eg"><b>Example</b>The root zone here is <span class="live" data-u="soilNow"></span>.</p>
     <p><b>It is a model, not a measurement.</b> It assumes average soil for the whole 5 km cell. A heavy clay holds more than
        this, a sand less, and irrigation isn't included. Check with a probe or a spade, and use the model for how this year
-       compares with others. Its dates match SILO's: rain dated the 6th wets the soil on the 6th.</p>
+       compares with others.<a class="ref" href="#ref-probe"></a> Its dates match SILO's: rain dated the 6th wets the soil on the 6th.</p>
     <p class="note">Data: Australian Water Outlook (AWRA-L), Bureau of Meteorology, licensed under
        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>;
        downloaded from NCI's data server.</p>
@@ -602,7 +607,7 @@
 
   <section id="h-garlic" data-crop="garlic">
     <h2 class="crop">🧄 Garlic</h2>
-    <p>Usually planted <b>March–May</b>, grows through winter, forms bulbs in spring and is harvested <b>November–December</b>.
+    <p>Usually planted <b>March–April</b>, grows through winter, forms bulbs in spring and is harvested <b>November–January</b>.<a class="ref" href="#ref-garlic-nsw"></a>
        Frost-hardy, and it needs a cold winter to bulb well.</p>
     <h3>Which charts to watch</h3>
     <ul>
@@ -610,11 +615,11 @@
           irrigation was needed.
           <span class="eg" style="display:block"><b>Example</b><span data-u="curGs"></span> season rain was <span class="live" data-u="gsTot"></span>
           (<span class="live" data-u="gsRank"></span>; median <span data-u="gsMed"></span>).</span></li>
-      <li><b>Rain, Monthly, Sep–Nov</b> (Season tab): bulbs size up in spring. Water stress then gives small bulbs, so if these months are below the
-          grey bars, irrigate to keep the soil moist.</li>
-      <li><b>Last 60 days, rain and evaporation</b> (Now tab): about 2–4 weeks before harvest, stop irrigating so the bulbs firm up and cure. A run of
-          dry days with high evaporation is your harvest and curing window. Rain at harvest raises the risk of staining and rots.</li>
-      <li><b>Heat days</b>: hot spells (32°C+) while bulbing hurry the crop to maturity and can mean smaller bulbs.</li>
+      <li><b>Rain, Monthly, Sep–Nov</b> (Season tab): bulbs size up in spring. Avoid water stress while the bulbs form: if these months are below the
+          grey bars, irrigate to keep the soil moist.<a class="ref" href="#ref-garlic-qld"></a></li>
+      <li><b>Last 60 days, rain and evaporation</b> (Now tab): stop irrigating at the first signs of maturity (tops yellowing, necks softening) so the bulbs firm up and cure. A run of
+          dry days with high evaporation is your harvest and curing window. Rain at harvest raises the risk of staining and rots.<a class="ref" href="#ref-garlic-nsw"></a><a class="ref" href="#ref-garlic-qld"></a></li>
+      <li><b>Heat days</b>: hot weather and long days hasten bulb maturity.<a class="ref" href="#ref-garlic-nsw"></a></li>
       <li><b>Mild, humid spells in spring</b> (several wet days with minimums above about 10°C) favour garlic rust; check the crop after them.
           <span class="only-chem">If rust appears, ask your agronomist about a registered fungicide.</span>
           <span class="only-bd">Without fungicides: plant clean seed garlic, give rows room for airflow, avoid overhead watering late in the
@@ -632,14 +637,15 @@
           <span class="eg" style="display:block"><b>Example</b>The chance of a frost still to come drops below 20% on
           <span class="live" data-u="frost20"></span> and below 10% on <span class="live" data-u="frost10"></span>. A late frost after
           emergence burns the foliage back and costs yield.</span></li>
-      <li><b>Rain vs evaporation</b> (tiles and last 60 days, Now tab): work out irrigation. A full canopy uses about 0.8 × pan evaporation.
+      <li><b>Rain vs evaporation</b> (tiles and last 60 days, Now tab): work out irrigation. A full canopy uses about 0.8 × pan evaporation.<a class="ref" href="#ref-vro-pan"></a><a class="ref" href="#refs-own"></a>
           <span class="eg" style="display:block"><b>Example (last 30 days)</b>0.8 × <span data-u="e30"></span> = <span class="live" data-u="use30"></span>
           used, minus <span data-u="r30"></span> rain = about <span class="live" data-u="need30"></span> to irrigate
           (≈ <span class="live" data-u="ml30"></span> ML/ha).</span></li>
       <li><b>Heat days</b>: tubers grow most at about 15–20°C and slow down in hot weather. Several 30°C+ days during bulking means
           irrigate to keep the crop and soil cool.</li>
-      <li><b>Wet, mild runs</b> in the last 60 days (rain on several days with temperatures around 10–25°C) are blight weather; that's
-          when to check the crop.
+      <li><b>Wet, mild runs</b> in the last 60 days are blight weather; that's when to check the crop. The UK's Hutton rule is two days
+          in a row with a minimum of 10°C or more and at least 6 hours of 90% humidity. SILO has no humidity, so the app counts
+          days with 1 mm or more of rain and a minimum of 10°C or more.<a class="ref" href="#ref-hutton"></a>
           <span class="only-chem">Consider a protective fungicide before the next wet spell.</span>
           <span class="only-bd">Without synthetic fungicides, prevention matters most: resistant varieties, good hilling, wider rows for
           airflow, and removing volunteer potatoes and cull piles. Some standards allow limited copper; check with your certifier.</span></li>
@@ -650,7 +656,7 @@
   <section id="h-pumpkin" data-crop="pumpkin">
     <h2 class="crop">🎃 Pumpkin</h2>
     <p>Very frost-tender and needs warm soil, so it's sown <b>after the last frost</b> (often November on the tablelands) and needs about
-       <b>90–130 frost-free days</b> to mature, depending on variety.</p>
+       <b>90–130 frost-free days</b> to mature, depending on variety.<a class="ref" href="#refs-own"></a></p>
     <h3>Which charts to watch</h3>
     <ul>
       <li><b>Frost-free (summer crops)</b> (Plan tab): this is the key chart.
@@ -671,20 +677,27 @@
 
   <section id="h-cereal" data-crop="wheat barley canola">
     <h2 class="crop">🌾 Wheat, barley and canola</h2>
-    <p>Sown <b>April–June</b>, flowering in spring, harvested in summer.</p>
+    <p>Sown in autumn or early winter, flowering in spring, harvested in late spring or summer. Here the sowing window is about
+       <b class="live" data-u="wcSow"></b>, for flowering near <span class="live" data-u="window"></span> and a mid-season crop ready
+       about <span class="live" data-u="wcMature"></span>.</p>
+    <p class="q">How it's worked out: flowering is set where frost and heat risk together are lowest (Plan tab, Frost and heat).
+       Sowing is worked back from it with this location's own temperatures:<a class="ref" href="#ref-flohr"></a> a slow variety needs about 1,600 °C·days (the day's
+       average temperature, added up) from sowing to flowering, a quick one about 1,100, which gives the start and end of the
+       window. Grain fill takes about 700 °C·days more.<a class="ref" href="#refs-own"></a> It's for a typical wheat: barley's best flowering window is usually 10–14 days earlier than wheat's, canola is
+       often sown earlier and flowers for longer, and your variety's guide is the final word.</p>
     <ul>
       <li><b>Fallow rain</b> (Nov–Mar) refills the soil before sowing. A decile 1–3 fallow means less stored water, so be more cautious
-          with early inputs. Summer weeds use that stored water:
+          with early inputs.<a class="ref" href="#ref-hunt-kirkegaard"></a> Summer weeds use that stored water:
           <span class="only-chem">control them after rain, usually with a knockdown herbicide.</span>
           <span class="only-bd">control them after rain with cultivation or grazing, best done in a dry spell.</span></li>
       <li><b>Wheat yield, Next season</b> (Plan tab): pick the row you think is likely, then budget nitrogen for that yield. A common rule of thumb is
-          about 40 kg N/ha of crop demand per tonne of wheat, before allowing for what the soil supplies.
+          about 40 kg N/ha of nitrogen supply, from the soil and fertiliser together, per tonne of expected wheat yield.<a class="ref" href="#ref-grdc-n"></a>
           <span class="only-chem">Fertiliser makes up the gap.</span>
           <span class="only-bd">Without synthetic fertiliser, plan supply a season ahead: legume phases, green manure, compost or manure.</span>
           <span class="eg" style="display:block"><b>Example</b>Median-year potential is <span class="live" data-u="ypMed"></span>, so about
-          <span class="live" data-u="nMed"></span> kg N/ha crop demand.</span></li>
+          <span class="live" data-u="nMed"></span> kg N/ha from soil and fertiliser.</span></li>
       <li><b>Frost and heat, Flowering</b> (Plan tab): choose variety and sowing date so flowering lands near <span class="live" data-u="window"></span>.
-          Flowering earlier risks frost; later risks heat and drought.</li>
+          Flowering earlier risks frost; later risks heat and drought.<a class="ref" href="#ref-flohr"></a></li>
       <li><b>Harvest</b>: the <b>Hay and harvest</b> chart (Plan tab) shows how often the coming fortnight has been dry in past years, and how often
           it brought a day of 10 mm or more. The <b>Next 7 days</b> table and the BoM forecast show the coming week. Check harvest
           restrictions with your fire service on hot, windy days.
@@ -701,28 +714,29 @@
        <span class="eg" style="display:block"><b>Right now</b>Sowing window here: <span class="live" data-u="sorgWindow"></span>.</span></p>
     <h3>How the sowing window is worked out</h3>
     <ul>
-      <li><b>Opens</b> at the latest of: the date the soil at seed depth first reaches <b>16°C at 8am for 3 days, rising</b>, in half
-          of past springs; the day after the cautious last spring frost (1 year in 5 is later); and 1 September.</li>
+      <li><b>Opens</b> at the latest of: the date the soil at seed depth first reaches <b>16°C at 8–9am for 3–4 days in a row</b> (the app checks 8am and 3 days), in half
+          of past springs;<a class="ref" href="#ref-grdc-sorg-plant"></a><a class="ref" href="#ref-nswdpi-sorg"></a> the day after the cautious last spring frost (1 year in 5 is later); and 1 September.</li>
       <li><b>Closes</b> about <b>4 months before the cautious first autumn frost</b> (1 year in 5 is earlier), so a crop can finish
-          grain fill, and by 31 January.</li>
+          grain fill, and by 31 January.<a class="ref" href="#ref-grdc-sorg-phys"></a></li>
       <li>A window shorter than <b>3 weeks</b>, or none, means sorghum is <b>marginal here</b>: too cool in spring, or too short a
-          frost-free season. South of about 33°S that is the usual answer.</li>
-      <li><b>Soil temperature</b> is modelled, not measured. Past springs: ERA5-Land (the Copernicus/ECMWF reanalysis), top 7 cm,
+          frost-free season.</li>
+      <li><b>Soil temperature</b> is modelled, not measured. Past springs: ERA5-Land (the Copernicus/ECMWF reanalysis), top 7 cm,<a class="ref" href="#ref-era5land"></a>
           the last 20 springs, downloaded once per location. This season: the ECMWF forecast's 6 cm soil temperature for the last
           3 days and the days ahead, read at 8am standard time. Both are for bare soil: retained stubble keeps the seedbed
-          cooler, so check with a probe before sowing. 18°C or more is ideal for early sowing and quick establishment.</li>
+          cooler, so check with a probe before sowing.<a class="ref" href="#ref-nswdpi-sorg"></a><a class="ref" href="#ref-probe"></a> 18°C or more is ideal for early sowing and quick establishment.</li>
     </ul>
     <ul>
-      <li><b>Stored soil water</b> decides most dryland sorghum crops. A common guide is to plant into at least 1 m of wet soil, about
-          100 mm of plant-available water on most cropping soils, unless good rain is forecast. The <b>Soil water</b> tiles (Now tab)
+      <li><b>Stored soil water</b> decides most dryland sorghum crops. A common guide is to plant into at least 1 m of wet soil, and ideally
+          150 mm or more of plant-available water: the crop uses about the first 100 mm before it makes any grain. With less, sow only if
+          good rain is forecast.<a class="ref" href="#ref-grdc-sorg-water"></a><a class="ref" href="#ref-hochman"></a> The <b>Soil water</b> tiles (Now tab)
           and chart (Season tab) show how full the root zone is and how that compares with past years.
           <span class="eg" style="display:block"><b>Right now</b>The root zone here is <span class="live" data-u="soilNow"></span>.</span></li>
-      <li><b>Sowing</b>: when the soil at seed depth is 16°C or more at 8am for about 3 days and rising. In the window, the note
+      <li><b>Sowing</b>: when the soil at seed depth is 16°C or more (preferably 18°C) at 8–9am for 3–4 days in a row, and the risk of frost has passed. In the window, the note
           shows the estimated 8am soil temperature for the last 3 days and when the forecast has it warm enough. Early sowings
           risk a late frost: the <b>Frost and heat</b> chart (Plan tab) shows how often frost has come after each date.</li>
-      <li><b>Flowering</b>: water stress and heat over about 38°C around flowering cut yield most. Choose the sowing date so
+      <li><b>Flowering</b>: water stress and heat over about 36°C in the 10 days or so around flowering cut seed set and yield most.<a class="ref" href="#ref-nswdpi-sorg"></a><a class="ref" href="#ref-grdc-sorg-phys"></a> Choose the sowing date so
           flowering misses the hottest, driest part of summer.</li>
-      <li><b>Harvest</b>: the first autumn frost ends the crop's growth. Grain dries slowly in wet weeks; the <b>Hay and harvest</b>
+      <li><b>Harvest</b>: the first autumn frost ends the crop's growth.<a class="ref" href="#ref-grdc-sorg-phys"></a> Grain dries slowly in wet weeks; the <b>Hay and harvest</b>
           chart (Plan tab) and the <b>Next 7 days</b> table (Now tab) help plan it.</li>
     </ul>
   </section>
@@ -732,13 +746,13 @@
     <p>Pasture grows fastest in spring; surplus is cut for silage in early spring and hay from late spring. Lucerne can be cut through summer.</p>
     <ul>
       <li><b>Drying days</b>: hay needs a run of good drying days between cutting and baling: about 3–4 for pasture hay and 4–6 for
-          lucerne, more in cool or humid weather. Silage and baleage need only 1–2 days of wilting.</li>
+          lucerne, more in cool or humid weather. Chopped silage needs about 2 days of wilting and baled silage 3 or more.<a class="ref" href="#ref-da-curing"></a><a class="ref" href="#ref-mla-silage"></a><a class="ref" href="#refs-own"></a></li>
       <li><b>Planning</b>: the <b>Hay and harvest</b> chart (Plan tab) shows when dry spells become likely. Here a 4-day spell comes in at least
           half of years from <span class="live" data-u="hay50"></span>. Pasture quality falls as it heads to seed, so plan to cut once the
           odds are good enough rather than waiting for the driest weeks; shut up paddocks and book contractors with that in mind.</li>
       <li><b>Before you cut</b>: the <b>Next 7 days</b> table (Now tab) rates each day for drying and names the longest run of good days. Check
           the BoM forecast too. “Your crops right now” shows how many of the last 7 days were good drying days.</li>
-      <li><b>Hot days</b> dry hay fast, but lucerne leaves shatter when they're too dry: rake and bale with a little dew on.</li>
+      <li><b>Hot days</b> dry hay fast, but lucerne leaves shatter when they're too dry: rake and bale with a little dew on.<a class="ref" href="#ref-agvic-hay"></a></li>
       <li><b>Autumn and winter</b> rarely have long dry spells with strong drying, so keep surplus feed as silage, or graze it.</li>
     </ul>
   </section>
@@ -751,9 +765,9 @@
       <li><b>Prevention over cure</b>: watch the mild, wet runs on the last-60-days charts; they're the disease weather. Act on airflow,
           spacing and hygiene before they come.</li>
       <li><b>Preparations</b>: horn manure (500) is usually sprayed in the late afternoon onto moist, warm soil, so look for recent rain on
-          the rain chart. Horn silica (501) is usually sprayed early in the morning during the growing season.</li>
+          the rain chart. Horn silica (501) is usually sprayed early in the morning during the growing season.<a class="ref" href="#ref-bd-uk"></a></li>
       <li><b>Nitrogen</b> comes from rotation: use the yield potential table to size legume, compost or manure inputs a season ahead.</li>
-      <li>Always check inputs with your certifier (e.g. Demeter or ACO standards).</li>
+      <li>Always check inputs with your certifier (e.g. Demeter or ACO standards).<a class="ref" href="#ref-demeter"></a></li>
     </ul>
   </section>
 
@@ -792,7 +806,7 @@
     <p>Like your own rain gauge, SILO's readings are taken at 9am and then given a date:</p>
     <ul>
       <li><b>Rain</b> on a date is the 24 hours to 9am that morning, so it mostly fell the day before. An afternoon storm on
-          the 5th shows as rain on the 6th.</li>
+          the 5th shows as rain on the 6th.<a class="ref" href="#ref-silo"></a></li>
       <li><b>Minimum temperature</b> is that morning's low, so frosts are on the right day.</li>
       <li><b>Maximum temperature</b> and <b>evaporation</b> are that day's afternoon heat and drying.</li>
     </ul>
@@ -809,12 +823,12 @@
     <ul>
       <li><b>History, not a forecast</b>, apart from the 7-day drying table. Use the BoM forecast and warnings for spraying, harvest
           and frost nights.</li>
-      <li><b>One point on a 5 km grid.</b> SILO estimates the weather from nearby stations. Frost hollows, river flats and slopes can be
+      <li><b>One point on a 5 km grid.</b> SILO estimates the weather from nearby stations.<a class="ref" href="#ref-silo"></a> Frost hollows, river flats and slopes can be
           several degrees colder or warmer than these figures.</li>
       <li><b>Record length</b> (<span data-u="nYears"></span> years here) matters: short records make deciles and frost odds approximate.
           Use Get longer history on the Farm tab.</li>
       <li><b>Rules of thumb</b> (crop water use, yield potential, nitrogen) are starting points; your agronomist and your own paddock
-          records come first.</li>
+          records come first. Where each figure comes from: <a href="#refs">References</a>.</li>
     </ul>
     <p class="note">Data: SILO Data Drill, Queensland Government, CC BY 4.0. Satellite imagery and street map © Esri and its data providers. Map: Leaflet.</p>
   </section>
@@ -839,6 +853,239 @@
        version is out, it downloads in the background and a <b>Reload</b> button appears at the top. Your saved locations stay.</p>
     <p class="note" id="aboutFile">A new version is a new file. Save it over this one, or next to it. Locations you've downloaded stay on this
        device and the new version opens them, as long as it's opened in the same browser. Use <b>Save a copy</b> on the Farm tab first if you're unsure.</p>
+  </section>
+</main>
+<main id="tabRefs" class="doc" hidden>
+  <section>
+    <h2>References</h2>
+    <p>Where the figures and rules of thumb in OpenPaddock come from. A number in square brackets, like <b>[1]</b>, anywhere in
+       the Guide opens its entry here; <b>← Back</b> returns you. Each entry gives the source, a link, what the source says, and
+       where the app uses it. Entries marked <b>summary only</b> were checked against a published summary or abstract, not the
+       full text.</p>
+    <p class="note">The last section lists the app's own working rules that have no published source yet. Your agronomist and
+       your own paddock records come first.</p>
+  </section>
+
+  <section>
+    <h2>Climate data and measurement</h2>
+    <ol class="refs">
+      <li id="ref-silo"><b>SILO</b> (Queensland Government). <i>SILO FAQ</i> and <i>Daily and monthly rainfall</i> dataset;
+          Jeffrey S.J., Carter J.O., Moodie K.B., Beswick A.R. (2001) Using spatial interpolation to construct a comprehensive
+          archive of Australian climate data. <i>Environmental Modelling &amp; Software</i> 16, 309–330.
+          <a href="https://www.longpaddock.qld.gov.au/silo/faq/" target="_blank" rel="noopener">SILO FAQ</a> ·
+          <a href="https://doi.org/10.1016/S1364-8152(01)00008-1" target="_blank" rel="noopener">doi:10.1016/S1364-8152(01)00008-1</a>
+          <span class="says">Says: daily rain is the total for the 24 hours to 9am on the day of observation; the grid is 0.05°
+          (about 5 km), built from Bureau of Meteorology observations.</span>
+          <span class="used">Used in: <a href="#h-days">Which day is which</a>, <a href="#h-limits">Limits</a>.</span></li>
+      <li id="ref-bom-rain"><b>Bureau of Meteorology.</b> <i>Frequently asked questions: climate data.</i>
+          <a href="https://www.bom.gov.au/climate/cdo/about/faq-data.shtml" target="_blank" rel="noopener">bom.gov.au</a>
+          <span class="says">Says: “For every square metre of horizontal surface area, 1 millimetre of rainfall will produce
+          1 litre of water.” (10,000 L per hectare and 1 ML per 100 mm follow from it.)</span>
+          <span class="used">Used in: <a href="#h-basics">The basics</a>.</span></li>
+      <li id="ref-bom-deciles"><b>Bureau of Meteorology.</b> <i>About the deciles timeseries graphs</i>; <i>Climate statistics:
+          rainfall definitions.</i>
+          <a href="https://www.bom.gov.au/climate/change/about/deciles_timeseries.shtml" target="_blank" rel="noopener">bom.gov.au</a>
+          <span class="says">Says: decile 1 is the lowest 10 percent of rainfall totals and decile 10 the highest 10 percent;
+          the record is divided into 10 equal groups.</span>
+          <span class="used">Used in: <a href="#h-basics">Deciles</a>, the rain boxes on the Now tab.</span></li>
+      <li id="ref-bom-frost"><b>Bureau of Meteorology.</b> <i>About frost.</i>
+          <a href="https://www.bom.gov.au/climate/map/frost/what-is-frost.shtml" target="_blank" rel="noopener">bom.gov.au</a>
+          <span class="says">Says: temperatures are measured in a Stevenson screen about 1.2 m above the ground; “an observed
+          temperature of 2.2°C at screen level indicates that the temperature at the surface is approaching 0°C.”</span>
+          <span class="used">Used in: <a href="#h-basics">Frost and heat thresholds</a> (frost = screen minimum 2°C or below).</span></li>
+      <li id="ref-fao56"><b>Allen R.G., Pereira L.S., Raes D., Smith M. (1998)</b> <i>Crop evapotranspiration: guidelines for
+          computing crop water requirements.</i> FAO Irrigation and Drainage Paper 56. FAO, Rome.
+          <a href="https://www.fao.org/3/x0490e/x0490e06.htm" target="_blank" rel="noopener">fao.org</a>
+          <span class="says">Says: defines reference evapotranspiration (a well-watered short grass), links it to pan
+          evaporation through a pan coefficient, and gives lower crop coefficients for young crops than for full cover.</span>
+          <span class="used">Used in: <a href="#h-basics">Rain and evaporation</a>, the 7-day drying forecast (FAO reference evaporation).</span></li>
+      <li id="ref-vro-pan"><b>Agriculture Victoria.</b> <i>Efficient irrigation design</i> (Victorian Resources Online, archived).
+          <a href="https://soilhealth.ccmaknowledgebase.vic.gov.au/vro_archive/statewide/pages/lwm_farmwater_efficient_irrigation_design_4.2.4-7.html" target="_blank" rel="noopener">Victorian Resources Online</a>
+          <span class="says">Says: “at Tatura, 0.8 of the pan evaporation figure approximates to pasture water usage, this
+          factor may vary for other centres.”</span>
+          <span class="used">Used in: <a href="#h-basics">Rain and evaporation</a> (full crop ≈ 0.8 × pan), irrigation notes.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Models and data sets</h2>
+    <ol class="refs">
+      <li id="ref-awral"><b>Frost A.J., Shokri A. (2021)</b> <i>The Australian Landscape Water Balance model (AWRA-L v7):
+          technical description.</i> Bureau of Meteorology.
+          <a href="https://awo.bom.gov.au/assets/notes/publications/AWRA-Lv7_Model_Description_Report.pdf" target="_blank" rel="noopener">AWRA-L v7 report (PDF)</a>
+          <span class="says">Says: runs daily on a 0.05° grid (about 5 km); soil layers end at 0.1 m (top), 1 m (shallow)
+          and 6 m (deep).</span>
+          <span class="used">Used in: <a href="#h-soil">Soil water</a>.</span></li>
+      <li id="ref-era5land"><b>Muñoz-Sabater J. et al. (2021)</b> ERA5-Land: a state-of-the-art global reanalysis dataset for
+          land applications. <i>Earth System Science Data</i> 13, 4349–4383.
+          <a href="https://doi.org/10.5194/essd-13-4349-2021" target="_blank" rel="noopener">doi:10.5194/essd-13-4349-2021</a>
+          <span class="says">Says: the land model's top soil layer covers the top 7 cm.</span>
+          <span class="used">Used in: <a href="#h-sorghum">Sorghum</a> (soil temperature of past springs).</span></li>
+      <li id="ref-ecmwf"><b>ECMWF.</b> <i>Open data</i>; <i>Forecast performance 2025</i> (Newsletter 187).
+          <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener">Open data</a> ·
+          <a href="https://www.ecmwf.int/en/newsletter/187/news/forecast-performance-2025" target="_blank" rel="noopener">Forecast performance 2025</a>
+          <span class="says">Says: open data are licensed CC BY 4.0; ECMWF leads other centres on upper-air scores in the
+          medium range, but not for every surface variable, rain in particular.</span>
+          <span class="used">Used in: <a href="#h-now">Next 7 days</a>.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Wheat, barley and canola</h2>
+    <ol class="refs">
+      <li id="ref-flohr"><b>Flohr B.M., Hunt J.R., Kirkegaard J.A., Evans J.R. (2017)</b> Water and temperature stress define
+          the optimal flowering period for wheat in south-eastern Australia. <i>Field Crops Research</i> 209, 108–119.
+          <a href="https://doi.org/10.1016/j.fcr.2017.04.012" target="_blank" rel="noopener">doi:10.1016/j.fcr.2017.04.012</a>
+          <span class="says">Says: an optimal flowering period exists, set by falling frost risk and rising water and heat
+          stress. Its damage table counts a screen minimum of 0–2°C as a mild frost and a maximum of 32–34°C as mild heat
+          (34–36°C moderate, over 36°C severe).</span>
+          <span class="used">Used in: <a href="#h-basics">Frost and heat thresholds</a>, <a href="#h-plan">Frost and heat</a>,
+          <a href="#h-cereal">Wheat, barley and canola</a>.</span></li>
+      <li id="ref-sa-wue"><b>Government of South Australia, Department for Environment and Water.</b> <i>Crop water use efficiency.</i>
+          <a href="https://www.environment.sa.gov.au/topics/soil-and-land-management/soil-health-and-condition/crop-water-use-efficiency" target="_blank" rel="noopener">environment.sa.gov.au</a>
+          <span class="says">Says: crops could produce a maximum of 20 kg/ha of grain per mm of rainfall after allowing for
+          evaporation from the soil; newer varieties come closer to 25.</span>
+          <span class="used">Used in: <a href="#h-plan">Wheat yield the rain could support</a>.</span></li>
+      <li id="ref-french-schultz"><b>French R.J., Schultz J.E. (1984)</b> Water use efficiency of wheat in a Mediterranean-type
+          environment. I. The relation between yield, water use and climate. <i>Australian Journal of Agricultural Research</i> 35, 743–764.
+          <a href="https://doi.org/10.1071/AR9840743" target="_blank" rel="noopener">doi:10.1071/AR9840743</a> <b>Summary only.</b>
+          <span class="says">Says: direct evaporation from the soil was estimated at 110 mm, about a third of the water used.</span>
+          <span class="used">Used in: <a href="#h-plan">Wheat yield the rain could support</a>.</span></li>
+      <li id="ref-hunt-kirkegaard"><b>Hunt J.R., Kirkegaard J.A. (2011)</b> Re-evaluating the contribution of summer fallow rain
+          to wheat yield in southern Australia. <i>Crop &amp; Pasture Science</i> 62, 915–929.
+          <a href="https://doi.org/10.1071/CP11268" target="_blank" rel="noopener">doi:10.1071/CP11268</a>
+          <span class="says">Says: summer fallow rain stored at sowing adds to wheat yield, and strict summer weed control to
+          keep it gave a high return on investment.</span>
+          <span class="used">Used in: <a href="#h-cereal">Wheat, barley and canola</a> (fallow rain, summer weeds).</span></li>
+      <li id="ref-grdc-n"><b>GRDC (2024)</b> <i>Back to nitrogen basics: soil testing and nitrogen budgeting fundamentals.</i> GRDC Update paper.
+          <a href="https://grdc.com.au/resources-and-publications/grdc-update-papers/tab-content/grdc-update-papers/2024/02/back-to-nitrogen-basics-soil-testing-and-nitrogen-budgeting-fundamentals" target="_blank" rel="noopener">grdc.com.au</a>
+          <span class="says">Says: about 40 kg/ha of nitrogen supply (soil mineral N plus fertiliser) per 1 t/ha of expected
+          yield ensures enough N.</span>
+          <span class="used">Used in: <a href="#h-cereal">Wheat, barley and canola</a> (nitrogen budget).</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Sorghum</h2>
+    <ol class="refs">
+      <li id="ref-grdc-sorg-plant"><b>GRDC (2017)</b> <i>GrowNotes Sorghum, Northern region. Section 3: Planting.</i>
+          <a href="https://grdc.com.au/__data/assets/pdf_file/0029/370595/GrowNote-Sorghum-North-03-Pre-planting.pdf" target="_blank" rel="noopener">GRDC (PDF)</a>
+          <span class="says">Says: plant when the soil at seed depth (about 5 cm) is at least 16°C (preferably 18°C) at 9am
+          for 3–4 days in a row and the risk of frost has passed; in Queensland sorghum is planted from September to January.</span>
+          <span class="used">Used in: <a href="#h-sorghum">Sorghum</a> (sowing window).</span></li>
+      <li id="ref-nswdpi-sorg"><b>NSW DPI, University of Queensland, Queensland DAF (2023)</b> <i>Optimising sorghum production
+          in variable climates.</i> NSW Department of Primary Industries.
+          <a href="https://www.dpi.nsw.gov.au/__data/assets/pdf_file/0010/1487287/Optimising-sorghum-production-in-variable-climates.pdf" target="_blank" rel="noopener">NSW DPI (PDF)</a>
+          <span class="says">Says: planting traditionally starts when the soil reaches 16–18°C at 8am at planting depth; a lot
+          of stubble insulates the soil and keeps it cooler; above 36°C for about 10 days around flowering pollen fails and
+          seed set falls.</span>
+          <span class="used">Used in: <a href="#h-sorghum">Sorghum</a> (sowing, stubble, heat at flowering).</span></li>
+      <li id="ref-grdc-sorg-water"><b>GRDC (2017)</b> <i>GrowNotes Sorghum, Northern region. Section 1: Planning and paddock preparation.</i>
+          <a href="https://grdc.com.au/__data/assets/pdf_file/0027/370593/GrowNote-Sorghum-North-01-Paddock-prep.pdf" target="_blank" rel="noopener">GRDC (PDF)</a>
+          <span class="says">Says: planting with less than 1 m of wet soil cuts the chance of high yields and raises the risk of
+          failure; 150 mm of starting soil water is the minimum for 3 t/ha in 5 years in 10, and about the first 100–110 mm is
+          used before any grain is made.</span>
+          <span class="used">Used in: <a href="#h-sorghum">Sorghum</a> (stored soil water).</span></li>
+      <li id="ref-hochman"><b>Hochman Z., Dalgliesh N.P., Bell K.L. (2001)</b> Contributions of soil and crop factors to plant
+          available soil water capacity of annual crops on Black and Grey Vertosols. <i>Australian Journal of Agricultural Research</i> 52, 955–961.
+          <a href="https://doi.org/10.1071/AR01004" target="_blank" rel="noopener">doi:10.1071/AR01004</a>
+          <span class="says">Says: plant-available water capacity to 1.8 m averaged 224 mm in Black and 182 mm in Grey Vertosols,
+          roughly 100–125 mm per metre.</span>
+          <span class="used">Used in: <a href="#h-sorghum">Sorghum</a> (wet soil and plant-available water).</span></li>
+      <li id="ref-grdc-sorg-phys"><b>GRDC (2017)</b> <i>GrowNotes Sorghum, Northern region. Section 4: Plant growth and physiology</i>;
+          <i>Section 14: Environmental issues.</i>
+          <a href="https://grdc.com.au/__data/assets/pdf_file/0030/370596/GrowNote-Sorghum-North-04-Physiology.pdf" target="_blank" rel="noopener">Section 4 (PDF)</a> ·
+          <a href="https://grdc.com.au/__data/assets/pdf_file/0021/370605/GrowNote-Sorghum-North-14-Environment.pdf" target="_blank" rel="noopener">Section 14 (PDF)</a>
+          <span class="says">Says: a growing season of 115–140 days; pollen blast above 36°C; sowing after 10 January (Liverpool
+          Plains) risks the crop not reaching maturity before an early frost, and frost harms crops still filling grain.</span>
+          <span class="used">Used in: <a href="#h-sorghum">Sorghum</a> (window close, flowering, harvest).</span></li>
+      <li id="ref-probe"><b>Joshua E. (2014)</b> <i>Making a soil moisture probe.</i> Primefact 1351, 2nd edition. NSW DPI.
+          <a href="https://www.dpird.nsw.gov.au/__data/assets/pdf_file/0003/528546/Making-a-soil-moisture-probe.pdf" target="_blank" rel="noopener">NSW DPI (PDF)</a>
+          <span class="says">Says: wet soil loses strength, so a push probe slides through the wet profile and stops at dry
+          soil; it doesn't work well in fine-textured or dense subsoils, or when the whole profile is already wet.</span>
+          <span class="used">Used in: <a href="#h-soil">Soil water</a>, <a href="#h-sorghum">Sorghum</a> (check with a probe).</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Hay and pasture</h2>
+    <ol class="refs">
+      <li id="ref-da-curing"><b>Dairy Australia.</b> <i>What affects the rate of hay curing.</i>
+          <a href="https://enlight.dairyaustralia.com.au/pluginfile.php/15371/mod_page/content/3/What%20affects%20the%20rate%20of%20hay%20curing.pdf" target="_blank" rel="noopener">Dairy Australia (PDF)</a>
+          <span class="says">Says: sunshine with even a light breeze is best; humidity is second only to wind as the most
+          important factor in curing hay.</span>
+          <span class="used">Used in: <a href="#h-plan">Hay and harvest</a>, <a href="#h-now">Next 7 days</a>, <a href="#h-hay">Hay and pasture</a>.</span></li>
+      <li id="ref-agvic-hay"><b>Agriculture Victoria.</b> <i>Quality hay: how to get it.</i>
+          <a href="https://agriculture.vic.gov.au/support-and-resources/newsletters/newsflash/quality-hay-how-to-get-it/Quality-Hay-article_Final-converted.pdf" target="_blank" rel="noopener">Agriculture Victoria (PDF)</a>
+          <span class="says">Says: rake hay above 30 per cent moisture to limit leaf shatter, early in the morning or late in the
+          evening after the leaves take up moisture.</span>
+          <span class="used">Used in: <a href="#h-hay">Hay and pasture</a> (lucerne leaf shatter).</span></li>
+      <li id="ref-mla-silage"><b>Meat &amp; Livestock Australia (2016)</b> <i>Rough guide for silage.</i>
+          <a href="https://www.mla.com.au/news-and-events/industry-news/archived/2016/rough-guide-for-silage" target="_blank" rel="noopener">mla.com.au</a>
+          <span class="says">Says: chopping for silage may be possible late on day 2, but baled silage is unlikely until at least day 3.</span>
+          <span class="used">Used in: <a href="#h-hay">Hay and pasture</a> (silage and baleage wilting).</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Vegetables</h2>
+    <ol class="refs">
+      <li id="ref-garlic-nsw"><b>Hickey M. (2012)</b> <i>Growing garlic in NSW.</i> Primefact 259, 2nd edition. NSW DPI.
+          <a href="https://ausveg.com.au/app/data/technical-insights/docs/growing-garlic-in-NSW.pdf" target="_blank" rel="noopener">AUSVEG (PDF)</a>
+          <span class="says">Says: in southern NSW garlic is planted in March–April and matures from early November to January;
+          high temperatures and long days hasten bulb maturity; irrigation or rain at harvest can discolour bulbs and rot the scales.</span>
+          <span class="used">Used in: <a href="#h-garlic">Garlic</a>.</span></li>
+      <li id="ref-garlic-qld"><b>Carey D. (2016)</b> <i>QMDB crop summary: garlic.</i> Queensland Department of Agriculture and Fisheries.
+          <a href="https://www.publications.qld.gov.au/dataset/e4735717-754b-48d5-9348-01f87a5096a2/resource/084d017b-9938-42a6-b174-6d5482645326/download/qmdb-crop-summarygarlic.pdf" target="_blank" rel="noopener">Queensland Government (PDF)</a>
+          <span class="says">Says: avoid stressing the crop, particularly during bulb development; stop irrigating at the first
+          signs of maturity (tops yellowing or necks softening).</span>
+          <span class="used">Used in: <a href="#h-garlic">Garlic</a>.</span></li>
+      <li id="ref-hutton"><b>AHDB and James Hutton Institute (2017)</b> <i>A new national warning system for potato late blight
+          in Great Britain (Hutton Criteria).</i>
+          <a href="https://potatoes.ahdb.org.uk/development-and-implementation-of-a-new-national-warning-system-for-potato-late-blight-in-great-britain-hutton-criteria" target="_blank" rel="noopener">AHDB</a>
+          <span class="says">Says: blight weather is two days in a row with a minimum of at least 10°C and at least 6 hours each
+          day at 90% humidity or more. A UK rule; no Australian equivalent was found.</span>
+          <span class="used">Used in: <a href="#h-potato">Potato</a> (blight weather).</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Biodynamic and organic</h2>
+    <ol class="refs">
+      <li id="ref-bd-uk"><b>Biodynamic Association (UK).</b> <i>The effective use of biodynamic preparations: spring into summer.</i>
+          <a href="https://www.biodynamic.org.uk/the-effective-use-biodynamic-preparations-spring-into-summer/" target="_blank" rel="noopener">biodynamic.org.uk</a>
+          <span class="says">Says: for horn manure (500), afternoon or evening is the best time; horn silica (501) is applied in
+          the morning. A UK source; an Australian one is still to be found.</span>
+          <span class="used">Used in: <a href="#h-bd">Biodynamic and no-chemical growers</a>.</span></li>
+      <li id="ref-demeter"><b>Bio-Dynamic Research Institute.</b> <i>About Demeter Bio-Dynamic.</i>
+          <a href="https://demeter.org.au/about/" target="_blank" rel="noopener">demeter.org.au</a>
+          <span class="says">Says: it certifies operators to the National Standard for Organic and Bio-Dynamic Produce and holds
+          the Demeter trade mark in Australia.</span>
+          <span class="used">Used in: <a href="#h-bd">Biodynamic and no-chemical growers</a>.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 id="refs-own">The app's own working rules (no published source yet)</h2>
+    <p>These are reasonable starting points chosen for OpenPaddock, not figures from a source. Treat them with more caution.</p>
+    <ul>
+      <li><b>Good drying day</b>: under 1 mm of rain and at least 4 mm of pan evaporation (Plan tab); in the 7-day forecast,
+          a rain chance of 20% or less, humidity down to 50% or less and at least 3 mm of FAO reference evaporation. Sources
+          agree sun, wind and low humidity matter <a class="ref" href="#ref-da-curing"></a>, but give no cut-offs.</li>
+      <li><b>Drying days needed</b>: 3–4 for pasture hay, 4–6 for lucerne. No source found for the hay counts; the silage
+          figures come from MLA <a class="ref" href="#ref-mla-silage"></a>.</li>
+      <li><b>Winter crop calendar</b>: 1,600 (slow) to 1,100 (quick) degree-days from sowing to flowering, and 700 for grain
+          fill. Published sowing-to-flowering figures range from about 850 to 2,600 degree-days with variety and sowing date.</li>
+      <li><b>Fallow storage</b>: 30% of November–March rain counted as stored at sowing. Published figures run from about
+          20% (bare fallow) to about 32% (no-till).</li>
+      <li><b>Cautious frost dates</b>: the 1-in-5 year last spring and first autumn frosts, and a sorghum window of at least 3 weeks.</li>
+      <li><b>Deciles from day 22</b> of a season: chosen so one early shower can't make a season "among the wettest".</li>
+      <li><b>Potato and pumpkin figures</b>: tubers best at 15–20°C, shoots up 2–4 weeks after planting, 0.8 × pan for a full
+          canopy, 90–130 frost-free days for pumpkin. Likely right, but the state guides that give them couldn't be opened to check.</li>
+      <li><b>Garlic rust</b> after mild, humid spells with minimums above about 10°C: no source found for the figure.</li>
+      <li><b>Compare locations</b> on the Farm tab (“a fifth in rain”, “about 20 frost days”): what the app's own SILO data
+          show for nearby locations, not a published figure.</li>
+    </ul>
   </section>
 </main>
 <button class="btn primary" id="btnBack" hidden>← Back</button>
@@ -4527,7 +4774,7 @@ const PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 const MARK_A = "@@SILO-" + "DATA-BEGIN@@", MARK_B = "@@SILO-" + "DATA-END@@";
 // Filled in by `openpaddock build`.
 // mode: "file" = single downloadable file (checks GitHub releases); "pwa" = web app (its service worker updates it).
-const APP = { version: "0.8.0", built: "2026-12-11", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
+const APP = { version: "0.9.0", built: "2026-12-11", repo: "csiro-hydroinformatics/openpaddock", mode: "pwa" };
 
 // ---------- assumptions (edit to suit) ----------
 const FROST_T = 2.0, HEAT_T = 32.0, WUE = 20.0, EVAP_LOSS = 110.0, FALLOW_EFF = 0.30;
@@ -4931,6 +5178,9 @@ function render() {
     let bi = 0; fa.forEach((_, i) => { if (Math.max(fa[i], hb[i]) < Math.max(fa[bi], hb[bi])) bi = i; });
     const ti = last - dn(CY, 8, 1); if (ti >= 0 && ti < fa.length) frostNow = Math.round(fa[ti]);
     U.window = dShort(dn(CY, 8, 1) + bi);
+    WINTER = winterWindow(histYears, dn(CY, 8, 1) + bi - dn(CY, 1, 1));
+    const doy = k => dShort(dn(CY, 1, 1) + k);
+    U.wcSow = `${doy(WINTER.sowFrom)} to ${doy(WINTER.sowTo)}`; U.wcMature = doy(WINTER.mature);
     const below = p => { const i = fa.findIndex(v => v < p); return i < 0 ? "after mid-December" : dShort(dn(CY, 8, 1) + i); };
     U.frost20 = below(20); U.frost10 = below(10);
     document.getElementById("windowText").innerHTML =
@@ -4939,7 +5189,7 @@ function render() {
       { x: xs, y: fa, name: `Frost (≤${FROST_T}°C) still to come`, line: { color: BLUE, width: 2.5 }, hovertemplate: "Frost later: %{y:.0f}% of years<extra></extra>", type: "scatter" },
       { x: xs, y: hb, name: `Hot day (≥${HEAT_T}°C) already`, line: { color: ORANGE, width: 2.5 }, hovertemplate: "Heat by now: %{y:.0f}% of years<extra></extra>", type: "scatter" },
     ], layout({ yaxis: { title: yt("% of years"), range: [0, 102] }, xaxis: { tickformat: "%d %b" }, slider: true }));
-  } else { document.getElementById("windowText").textContent = ""; empty("cFH", "Needs at least 3 complete years of data."); }
+  } else { WINTER = null; document.getElementById("windowText").textContent = ""; empty("cFH", "Needs at least 3 complete years of data."); }
   document.getElementById("fhNote").textContent =
     `Screen temperatures; Tmin ≤ ${FROST_T}°C is roughly a frost at crop height. Use to pick variety and sowing date.`;
 
@@ -5073,7 +5323,8 @@ function render() {
   const sw = sorghumWindow();
   U.sorgWindow = sw ? (sw.marginal ? "marginal here (no window of 3 weeks or more)" : `${jd(sw.open)} to ${jd(sw.close)}`) : null;
   CTX = { U, month: CM, r7: mm(r7), r7v: r7, fr30, ht30, dryDays, blightDays, frostNow, sGs, sFal, roll30, roll90, hay,
-          jul: last - dn(CM >= 7 ? CY : CY - 1, 7, 1) };   // days since 1 Jul: where the sorghum year is
+          jul: last - dn(CM >= 7 ? CY : CY - 1, 7, 1),   // days since 1 Jul: where the sorghum year is
+          doy: last - dn(CY, 1, 1) };                    // days since 1 Jan: where the winter crop year is   // days since 1 Jul: where the sorghum year is
   renderCropNotes();
   renderSoil();
 
@@ -5106,12 +5357,12 @@ function cropNotes(id, name, c, bd) {
   const drying = `<b>${h.good7}</b> good drying day${h.good7 === 1 ? "" : "s"} in the last 7` + (h.runNow > 1 ? `, the latest ${h.runNow} in a row.` : ".");
   let stage = "";
   if (id === "garlic") {
-    if (m >= 3 && m <= 5) { stage = "Planting"; n.push("Plant cloves into moist soil; frost is no problem — garlic needs the cold.", dry); }
-    else if (m >= 6 && m <= 8) { stage = "Winter growth"; n.push(season, `${c.fr30} frost days in the last 30 — fine for garlic.`); }
+    if (m >= 3 && m <= 4) { stage = "Planting"; n.push("Plant cloves into moist soil; frost is no problem — garlic needs the cold.", dry); }
+    else if (m >= 5 && m <= 8) { stage = "Winter growth"; n.push(season, `${c.fr30} frost days in the last 30 — fine for garlic.`); }
     else if (m >= 9 && m <= 10) { stage = "Bulbing"; n.push(water, heat); }
-    else if (m >= 11) { stage = "Harvest"; n.push("Stop irrigating 2–4 weeks before lifting.",
+    else if (m >= 11 || m === 1) { stage = "Harvest"; n.push("Stop irrigating at the first signs of maturity: tops yellowing, necks softening.",
       wetWeek ? `${c.r7} rain in the last 7 days — staining and rot risk; lift once it dries.` : `Dry week (${c.r7}) — good lifting and curing weather.`, dry, spell, fcLine); }
-    else { stage = "Storage / planning"; n.push("Next planting March–May.", `Fallow rain since 1 Nov: ${U.falTot} (${U.falRank}).`); }
+    else { stage = "Storage / planning"; n.push("Next planting March–April.", `Fallow rain since 1 Nov: ${U.falTot} (${U.falRank}).`); }
     if (m >= 7 && m <= 11) n.push(c.blightDays >= 3
       ? `Rust weather: <b>${c.blightDays}</b> mild wet days in the last 14. ` + (bd ? "Check plants; remove badly infected ones and keep airflow up." : "Check plants; talk to your agronomist if rust appears.")
       : "Few mild wet days lately — low rust pressure.");
@@ -5134,7 +5385,7 @@ function cropNotes(id, name, c, bd) {
     if (m >= 9 || m <= 3) {
       stage = m <= 3 ? "Summer cuts" : m <= 10 ? "Silage & early hay" : "Hay making";
       n.push(drying, fcLine, h.k4 !== null ? `Next fortnight in past years: a 4-day dry spell in <b>${h.k4}%</b>, 5 days in <b>${h.k5}%</b>.` : "",
-        "Pasture hay needs about 3–4 good drying days and lucerne 4–6, more in cool or humid weather; silage or baleage needs 1–2 days of wilting.");
+        "Pasture hay needs about 3–4 good drying days and lucerne 4–6, more in cool or humid weather; chopped silage needs about 2 days of wilting, baled silage 3 or more.");
       if (c.ht30) n.push("Hot days dry hay fast: rake and bale lucerne with a little dew on so the leaves stay on.");
     } else {
       stage = m <= 5 ? "Autumn break" : "Winter growth";
@@ -5144,14 +5395,14 @@ function cropNotes(id, name, c, bd) {
   } else if (id === "sorghum") {   // summer crop: stages from this location's sowing window (sorghumWindow)
     const rz = rootNow(), w = SORGHUM, t = c.jul;
     const soilLine = rz ? `Root-zone soil water <b>${Math.round(rz.v)}% full</b>` + (rz.r === null ? "." : `, ${soilWords(rz.r)}.`) : "";
-    const store = "Plant into at least 1 m of wet soil, about 100 mm of plant-available water on most cropping soils, unless good rain is forecast.";
+    const store = "Plant into at least 1 m of wet soil, ideally 150 mm or more of plant-available water, unless good rain is forecast.";
     const autumn = `First autumn frost: median ${U.autumnMed}, 1 year in 5 before ${U.autumn20}. Frost ends the crop's growth.`;
     const soilT = !w ? "" : w.soil ? `The soil reaches ${SORG.ok}°C at 8am for ${SORG.run} days by ${w.warm === null ? "the end of December only in some years" : jd(w.warm)} in half of years`
       : ST_STATE.busy.has(ACTIVE) ? "Soil temperature history is downloading" : "Soil temperature history isn't on this phone yet (it needs signal)";
     const winLine = !w ? "" : `Sowing window here: <b>${jd(w.open)} to ${jd(w.close)}</b>. ${soilT}; the cautious last frost (1 year in 5 later) is ` +
       `${U.spring80}; sow by ${jd(w.close)} to finish before the cautious first autumn frost, ${U.autumn20}.`;
     if (!w) {   // under 3 years of data: no window
-      stage = "Summer crop"; n.push(soilLine, store, soilNowLine(), "Sow when the soil at seed depth is 16°C or more at 8am for 3 days and rising.");
+      stage = "Summer crop"; n.push(soilLine, store, soilNowLine(), "Sow when the soil at seed depth is 16°C or more (preferably 18°C) at 8–9am for 3–4 days in a row.");
     } else if (w.marginal) {
       stage = "Marginal here";
       const why = w.why === "warm" ? `the soil is rarely ${SORG.ok}°C at 8am for ${SORG.run} days before late spring`
@@ -5167,7 +5418,7 @@ function cropNotes(id, name, c, bd) {
       n.push(autumn, wetWeek ? `${c.r7} rain this week: grain dries slowly, check the forecast.` : `Dry week (${c.r7}): good harvest weather.`, spell, fcLine);
     } else if (t > w.close && t < (w.open + w.close) / 2 + SORG.toHarvest) {
       stage = "Growing & flowering";
-      n.push(soilLine, heat, "Water stress and heat over about 38°C around flowering cut yield most.", dry);
+      n.push(soilLine, heat, "Water stress and heat over about 36°C in the 10 days or so around flowering cut seed set and yield most.", dry);
     } else if (t < w.open && t >= w.open - SORG.soon) {
       stage = "Sowing soon";
       n.push(winLine, soilNowLine(), soilLine, store);
@@ -5176,16 +5427,32 @@ function cropNotes(id, name, c, bd) {
       n.push(winLine, soilLine, bd ? "Control weeds by cultivation or grazing to save stored water. " + dry
                                    : "Control weeds to save stored water for the next crop.");
     }
-  } else { // wheat, barley, canola
-    if (m >= 11) { stage = "Harvest"; n.push(wetWeek ? `${c.r7} rain this week — check the forecast before harvesting.` : `Dry week (${c.r7}) — good harvest weather; check the forecast.`,
+  } else { // wheat, barley, canola: stages from this location's calendar (winterWindow)
+    const w = WINTER, t = c.doy;
+    const winLine = w ? `Sowing window here: <b>${U.wcSow}</b> (slow to quick varieties), for flowering near ${U.window}, ` +
+      `the lowest combined frost and heat risk; a mid-season crop is ready about ${U.wcMature}.` : "";
+    const harvest = () => n.push(wetWeek ? `${c.r7} rain this week — check the forecast before harvesting.` : `Dry week (${c.r7}) — good harvest weather; check the forecast.`,
       spell, fcLine, c.ht30 ? `${heat} On hot, windy days check harvest restrictions with your fire service.` : "",
-      `Fallow rain since 1 Nov: ${U.falTot} (${U.falRank}).`); }
-    else if (m <= 3) { stage = "Fallow"; n.push(`Fallow rain: ${U.falTot} (${U.falRank}).`,
-      bd ? "Control summer weeds after rain by cultivation or grazing. " + dry : "Control summer weeds after rain to save stored water."); }
-    else if (m <= 6) { stage = "Sowing"; n.push(`Median-year yield potential ${U.ypMed}: about ${U.nMed} kg N/ha crop demand` +
-      (bd ? " — supply from legumes, compost or manure." : " — budget fertiliser against soil N."), season); }
-    else if (m <= 8) { stage = "Winter growth"; n.push(season, `Aim for flowering near ${U.window}.`); }
-    else { stage = "Flowering"; n.push(`Lowest frost/heat risk at flowering: ${U.window}.`, `${c.fr30} frost and ${c.ht30} heat days in the last 30.`); }
+      m >= 11 && U.falTot ? `Fallow rain since 1 Nov: ${U.falTot} (${U.falRank}).` : "");
+    const fallow = () => n.push(m >= 11 || m <= 3 ? `Fallow rain: ${U.falTot} (${U.falRank}).` : season,
+      bd ? "Control summer weeds after rain by cultivation or grazing. " + dry : "Control summer weeds after rain to save stored water.");
+    const sowing = () => n.push(winLine, `Median-year yield potential ${U.ypMed}: about ${U.nMed} kg N/ha from soil and fertiliser` +
+      (bd ? " — supply from legumes, compost or manure." : " — budget fertiliser against soil N."), season);
+    if (!w) {   // under 3 years of data: the calendar of southern NSW
+      if (m >= 11) { stage = "Harvest"; harvest(); }
+      else if (m <= 3) { stage = "Fallow"; fallow(); }
+      else if (m <= 6) { stage = "Sowing"; sowing(); }
+      else if (m <= 8) { stage = "Winter growth"; n.push(season, `Aim for flowering near ${U.window}.`); }
+      else { stage = "Flowering"; n.push(`Lowest frost/heat risk at flowering: ${U.window}.`, `${c.fr30} frost and ${c.ht30} heat days in the last 30.`); }
+    } else if (t >= w.sowFrom && t <= w.sowTo) { stage = "Sowing"; sowing(); }
+    else if (t > w.sowTo && t < w.flower - WC.flowering) { stage = "Winter growth"; n.push(season, `Aim for flowering near ${U.window}.`, winLine); }
+    else if (t >= w.flower - WC.flowering && t <= w.flower + WC.flowering) {
+      stage = "Flowering"; n.push(`Lowest frost/heat risk at flowering: ${U.window}.`, `${c.fr30} frost and ${c.ht30} heat days in the last 30.`, season);
+    } else if (t > w.flower + WC.flowering && t < w.mature) {
+      stage = "Grain fill"; n.push(`${c.ht30} heat day${c.ht30 === 1 ? "" : "s"} (≥${HEAT_T}°C) in the last 30: heat and dry soil now shrivel grain.`,
+        season, `A mid-season crop here is ready about ${U.wcMature}.`);
+    } else if ((t >= w.mature && t <= w.harvestTo) || t <= w.harvestTo - 365) { stage = "Harvest"; harvest(); }
+    else { stage = "Fallow"; fallow(); if (t < w.sowFrom && t >= w.sowFrom - 30) n.push(winLine); }
   }
   return { stage, bullets: n.filter(Boolean) };
 }
@@ -5409,7 +5676,7 @@ const SORG = {
 // A time zone without daylight saving gives 8am standard time directly: WA, SA/NT, then the eastern states.
 const stdZone = lon => lon < 129 ? ["Australia/Perth", 8] : lon < 141 ? ["Australia/Darwin", 9.5] : ["Australia/Brisbane", 10];
 const ST_STATE = { busy: new Set(), err: "" };
-let FF = null, SORGHUM = null;   // frost-free season numbers (render); the sorghum window for the location on screen
+let FF = null, SORGHUM = null, WINTER = null;   // frost-free season numbers (render); the sorghum window for the location on screen
 const stYears = () => { const t = today(), [CY] = ymd(t), last = dn(CY, 12, 31) < t ? CY : CY - 1;   // complete springs
   return Array.from({ length: SORG.years }, (_, i) => last - i); };
 async function fetchSoilTempYear(lat, lon, y) {   // 8am values, 1 Aug..31 Dec of year y (153 numbers, null where missing)
@@ -5467,6 +5734,24 @@ function sorghumWindow() {
   if (CTX && CTX.U) CTX.U.sorgWindow = txt;
   document.querySelectorAll('[data-u="sorgWindow"]').forEach(el => { el.textContent = txt; });
   return SORGHUM;
+}
+// Winter crops (wheat, barley, canola): the calendar around this location's flowering date, the lowest combined frost
+// and heat risk (Plan tab). Sowing is worked back from it with the location's own temperatures: about 1,600 °C·days
+// (mean of max and min, base 0) from sowing to flowering for a slow variety, 1,100 for a quick one, so the window runs
+// from slow-variety to quick-variety sowing. Grain fill to maturity is about 700 °C·days after flowering; harvest follows.
+// Days are counted from 1 Jan (0 = 1 Jan).
+const WC = { ttSlow: 1600, ttQuick: 1100, ttFill: 700, from: 73, to: 212, flowering: 14, harvest: 45 };
+function winterWindow(years, flower) {
+  const tt = new Array(365).fill(0);   // the average day's °C·days through the year
+  for (let k = 0; k < 365; k++) {
+    let s = 0, n = 0;
+    for (const y of years) { const d = dn(y, 1, 1) + k, v = (val("tmax", d) + val("tmin", d)) / 2; if (isFinite(v)) { s += Math.max(0, v); n++; } }
+    tt[k] = n ? s / n : 0;
+  }
+  const back = need => { let s = 0, k = flower; while (k > 0 && s < need) s += tt[--k]; return k; };
+  let fwd = 0, mature = flower; while (mature < 364 && fwd < WC.ttFill) fwd += tt[++mature];
+  const sowFrom = Math.max(WC.from, back(WC.ttSlow)), sowTo = Math.min(WC.to, Math.max(sowFrom, back(WC.ttQuick)));
+  return { sowFrom, sowTo, flower, mature, harvestTo: mature + WC.harvest };
 }
 const jd = off => fmt(dn(2001, 7, 1) + off, { day: "numeric", month: "short" });   // day from 1 Jul -> "25 Sep"
 // Soil at 8am over the last SORG.run days to today, and the first day ahead the rule is met (from the forecast).
@@ -6020,6 +6305,7 @@ function showTab(t) {
   if (!TABS.includes(t)) t = TABS[0];
   document.querySelectorAll("#segTabs button").forEach(x => x.classList.toggle("on", x.dataset.t === t));
   for (const id of TABS) document.getElementById(id).hidden = id !== t;
+  document.getElementById("tabRefs").hidden = true;
   fitCharts(document.getElementById(t));
   if (t === "tabFarm") { if (!MAP.ready || MAP.dirty) refreshMap(); else MAP.lf.invalidateSize(); }
   if (t !== "tabHelp") GUIDE.from = null;
@@ -6058,9 +6344,52 @@ document.getElementById("btnGuideAll").addEventListener("click", e => {
   guideSections().forEach(s => s.classList.toggle("open", open));
   e.target.textContent = open ? "Close all" : "Open all";
 });
+// References: a page of its own, outside the tab bar. Entries are numbered in order; a [n] link (class "ref") anywhere
+// opens the page at its entry, and Back returns to where it was tapped (keeping the Guide's own Back).
+const REF = { from: null, y: 0, guideFrom: null, guideY: 0 };
+const refsPage = () => document.getElementById("tabRefs");
+document.querySelectorAll("#tabRefs ol.refs > li[id]").forEach((li, i) => { li.dataset.n = i + 1; });
+document.querySelectorAll("#tabRefs ol.refs").forEach(ol => { ol.start = +ol.querySelector("li").dataset.n; });   // one numbering across sections
+document.querySelectorAll("a.ref").forEach(a => {
+  const t = document.getElementById(a.getAttribute("href").slice(1));
+  a.textContent = t && t.dataset.n ? `[${t.dataset.n}]` : "[*]";   // [*]: the app's own rules
+  a.title = t ? (t.dataset.n ? t.textContent.trim().split("\n")[0].slice(0, 120) : "The app's own working rule: no published source yet") : "";
+});
+function showRefs(id) {
+  const page = refsPage();
+  if (page.hidden) { REF.from = curTab(); REF.y = window.scrollY; REF.guideFrom = GUIDE.from; REF.guideY = GUIDE.y; }
+  for (const t of TABS) document.getElementById(t).hidden = true;
+  page.hidden = false;
+  const back = document.getElementById("btnBack");
+  back.hidden = false;
+  back.textContent = "← Back to " + document.querySelector(`#segTabs button[data-t="${REF.from}"]`).textContent;
+  const el = id && id !== "refs" ? document.getElementById(id) : null;
+  if (el) {
+    el.scrollIntoView({ block: el.tagName === "LI" ? "center" : "start" });
+    el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit");
+  } else window.scrollTo({ top: 0 });
+}
+function leaveRefs() {   // back to the view the references were opened from
+  refsPage().hidden = true;
+  const t = REF.from, y = REF.y;
+  showTab(t);
+  if (t === "tabHelp" && REF.guideFrom) {
+    GUIDE.from = REF.guideFrom; GUIDE.y = REF.guideY;
+    const back = document.getElementById("btnBack");
+    back.hidden = false; back.textContent = "← Back to " + document.querySelector(`#segTabs button[data-t="${GUIDE.from}"]`).textContent;
+  }
+  window.scrollTo({ top: y });
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[href^="#ref"]'); if (!a) return;
+  e.preventDefault(); showRefs(a.getAttribute("href").slice(1));
+});
 function openGuide(id) {
   const el = document.getElementById(id); if (!el) return;
-  if (curTab() !== "tabHelp") { GUIDE.from = curTab(); GUIDE.y = window.scrollY; }
+  if (!refsPage().hidden) {   // a Guide link on the References page: the Guide's Back goes where the references came from
+    refsPage().hidden = true;
+    if (REF.from === "tabHelp") { GUIDE.from = REF.guideFrom; GUIDE.y = REF.guideY; } else { GUIDE.from = REF.from; GUIDE.y = REF.y; }
+  } else if (curTab() !== "tabHelp") { GUIDE.from = curTab(); GUIDE.y = window.scrollY; }
   const keep = GUIDE.from;
   showTab("tabHelp"); GUIDE.from = keep;
   const back = document.getElementById("btnBack");
@@ -6081,6 +6410,7 @@ document.querySelectorAll("details.drawer[data-fold]").forEach(d => {
   d.addEventListener("toggle", () => pref.set(k, d.open));
 });
 document.getElementById("btnBack").addEventListener("click", () => {
+  if (!refsPage().hidden) return leaveRefs();
   const t = GUIDE.from, y = GUIDE.y; GUIDE.from = null;
   showTab(t); window.scrollTo({ top: y });
 });
